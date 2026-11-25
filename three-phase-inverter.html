@@ -796,6 +796,132 @@
       #avPlot, #mvPlot { min-width: 640px; }
       .mv-legend { justify-content: flex-start; }
     }
+    /* S4 — inverter and induction machine: U/f (tab 01), spectrum on the machine (tab 02), sizing (tab 03) */
+    .uf-lesson, .sz-lesson { border: 1px solid var(--ink); border-top: 0; background: var(--panel); }
+    .uf-lesson[hidden], .sz-lesson[hidden] { display: none; }
+    .uf-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .75fr); border-top: 1px solid var(--ink); }
+    .uf-plot { min-width: 0; }
+    .uf-scroll { overflow-x: auto; }
+    #ufTorque, #ufCircuit, #ufLaw { width: 100%; height: auto; display: block; }
+    #ufTorque { padding: 6px 10px 0; }
+    #ufCircuit, #ufLaw { padding: 8px 12px 0; }
+    .uf-side { min-width: 0; padding: 10px 16px 14px; border-left: 1px solid var(--line); }
+    .uf-side .uf-first { border-top: 0; padding-top: 4px; }
+    .uf-side .spectrum-mode { display: flex; flex-wrap: wrap; width: 100%; }
+    .uf-side .spectrum-mode button { flex: 1 1 auto; padding: 8px 7px; font-size: 10px; }
+    .uf-group { padding: 10px 0 11px; border-top: 1px solid var(--line); }
+    .uf-group-label { display: block; margin-bottom: 7px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .uf-plot .states-message { margin-top: 2px; min-height: 0; }
+    .pf-bottom.uf-bottom { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+    .uf-sw { display: inline-block; width: 16px; height: 0; border-top: 3px solid #14836b; }
+    .uf-sw.family { border-top: 1.5px solid #b8c2bc; }
+    .uf-sw.load { border-top: 2px dashed #7a5ea8; }
+    .uf-sw.point { width: 10px; height: 10px; border: 2.5px solid #e36a42; border-radius: 50%; background: #f9fbf9; }
+    .spectrum-ring { display: inline-block; width: 8px; height: 8px; border: 1.2px solid var(--ink); border-radius: 50%; }
+    .spectrum-legend > span[hidden] { display: none; }
+    .spectrum-legend .rl-text { display: inline; }
+    .spectrum-range { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .spectrum-range .spectrum-mode button { white-space: nowrap; }
+    .spectrum-range-label { color: var(--muted); font-size: 9px; }
+    .spectrum-lesson.machine-load .spectrum-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sz-layout { display: grid; grid-template-columns: minmax(270px, .72fr) minmax(0, 1.4fr); border-top: 1px solid var(--ink); }
+    .sz-controls { min-width: 0; padding: 14px 16px 16px; border-right: 1px solid var(--line); }
+    .sz-controls-title { margin-bottom: 12px; }
+    .sz-slider { padding: 9px 0 8px; border-top: 1px solid var(--line); }
+    .sz-slider label { display: block; margin-bottom: 7px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .sz-range { position: relative; }
+    .sz-mark { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink); opacity: .55; pointer-events: none; }
+    .sz-ends { display: flex; justify-content: space-between; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .sz-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .sz-actions .game-action { flex: 1 1 auto; padding: 8px 8px; }
+    .sz-bars { min-width: 0; padding: 12px 20px 6px; }
+    .sz-group { padding: 4px 0 6px; }
+    .sz-group + .sz-group { padding-top: 12px; border-top: 1px solid var(--line); }
+    .sz-group-label { margin-bottom: 4px; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .sz-bar { padding: 7px 0 10px; }
+    .sz-bar-label { margin-bottom: 7px; font-size: 11px; font-weight: 700; }
+    .sz-track { position: relative; height: 26px; background: #eef3f0; border: 1px solid var(--line); }
+    .sz-fill { position: absolute; left: 0; top: 0; bottom: 0; transition: width .15s ease; }
+    .sz-fill.current { background: #2874a5; }
+    .sz-fill.voltage { background: #e36a42; }
+    .sz-ref { position: absolute; top: -6px; bottom: -6px; width: 0; margin-left: -1px; border-left: 2px dashed var(--ink); }
+    .sz-over { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); color: #fff; font-size: 12px; font-weight: 700; }
+    .sz-over[hidden] { display: none; }
+    .sz-zone { position: absolute; top: 0; bottom: 0; }
+    .sz-zone.z1 { background: #d9eee7; }
+    .sz-zone.z2 { background: #f6e3a3; }
+    .sz-zone.z3 { background: #f6dcda; }
+    .sz-marker { position: absolute; top: -7px; bottom: -7px; width: 5px; margin-left: -2.5px; background: var(--ink); transition: left .15s ease; }
+    .sz-zone-labels { position: relative; height: 15px; margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .sz-zone-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .sz-verdict { margin-top: 6px; font-size: 10px; font-weight: 700; color: var(--green); }
+    .sz-verdict.warn { color: var(--yellow-ink); }
+    .sz-verdict.bad { color: var(--red); }
+    .sz-legend { padding: 8px 20px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+    @media (max-width: 900px) {
+      .uf-layout, .pf-bottom.uf-bottom, .sz-layout { grid-template-columns: 1fr; }
+      .uf-side { border-left: 0; border-top: 1px solid var(--line); }
+      .sz-controls { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 700px) {
+      /* Six sessions: each tab as wide as its longest word, and the row scrolls if needed. */
+      .module-tab { flex: 1 0 auto; width: min-content; padding-inline: 8px; }
+      #ufTorque { min-width: 600px; }
+      .spectrum-lesson.machine-load .spectrum-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #ufCircuit { min-width: 540px; }
+      .sz-bars { padding-inline: 14px; }
+    }
+    /* S1 — tab 04: three-leg game */
+    .tl-lesson { border: 1px solid var(--ink); border-top: 0; background: var(--panel); }
+    .tl-lesson[hidden] { display: none; }
+    #tab-leg-game { margin-left: auto; border-left: 1px solid var(--line); }
+    .tl-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(290px, .7fr); border-top: 1px solid var(--ink); }
+    .tl-scope-panel { min-width: 0; }
+    .tl-scroll { overflow-x: auto; }
+    #tlScope, #tlCircuit, #tlDial, #tlResultPlot { width: 100%; height: auto; display: block; }
+    #tlScope { padding: 6px 10px 2px; }
+    #tlCircuit { padding: 10px 12px 4px; }
+    #tlDial { padding: 6px 10px 0; max-width: 420px; margin: 0 auto; }
+    .tl-side { min-width: 0; padding: 14px 16px; border-left: 1px solid var(--line); }
+    .tl-side .game-actions { margin-bottom: 12px; }
+    .tl-side .spectrum-mode { display: flex; flex-wrap: wrap; width: 100%; }
+    .tl-side .spectrum-mode button { flex: 1 1 auto; padding: 8px 7px; font-size: 10px; }
+    .tl-group { padding: 10px 0 11px; border-top: 1px solid var(--line); }
+    .tl-group-label { display: block; margin-bottom: 7px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .tl-group output { display: block; margin-top: 5px; color: var(--green); font-size: 11px; font-weight: 700; }
+    .tl-rule { margin: 0 0 10px; padding: 9px 11px; border-left: 3px solid var(--yellow); background: var(--yellow-soft); color: var(--ink); font-size: 10px; line-height: 1.55; }
+    .tl-rule[hidden] { display: none; }
+    .tl-players { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+    .tl-player { min-width: 0; padding: 12px 16px 14px; border-right: 1px solid var(--line); border-top: 4px solid var(--c); }
+    .tl-player:last-child { border-right: 0; }
+    .tl-player-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--c); text-transform: uppercase; letter-spacing: .06em; }
+    .tl-player-pair { color: var(--muted); font-size: 10px; }
+    .tl-player-state { margin: 6px 0 2px; font-family: var(--serif); font-size: 30px; color: var(--muted); }
+    .tl-player-state.up { color: var(--c); }
+    .tl-player-state small { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .tl-player-source { min-height: 30px; color: var(--muted); font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+    .tl-player-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .tl-player-actions .game-action { flex: 0 1 auto; padding: 8px 9px; }
+    .tl-hold { flex: 1 1 auto; min-height: 42px; border: 2px solid var(--c); background: transparent; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .tl-hold[aria-pressed="true"] { background: var(--c); color: #fff; }
+    .tl-bottom { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .8fr); border-top: 1px solid var(--ink); }
+    .tl-bottom > section { min-width: 0; }
+    .tl-bottom > section + section { border-left: 1px solid var(--line); }
+    .tl-note { padding: 6px 18px 14px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .tl-result-card { width: min(1060px, 100%); }
+    .tl-result-card .result-summary { grid-template-columns: 1.1fr repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 900px) {
+      .tl-layout, .tl-bottom { grid-template-columns: 1fr; }
+      .tl-side { border-left: 0; border-top: 1px solid var(--line); }
+      .tl-bottom > section + section { border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 700px) {
+      .tl-players { grid-template-columns: 1fr; }
+      .tl-player { border-right: 0; }
+      #tlScope { min-width: 640px; }
+      #tlCircuit { min-width: 560px; }
+      .tl-result-card .result-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -812,12 +938,13 @@
     </header>
     <section class="intro" aria-labelledby="page-title">
       <div><div class="eyebrow" data-fr="Électronique de puissance · L3 PhITEM, UGA">Power electronics for UGA PhITEM L3</div><h1 id="page-title" data-fr="Outils pour apprendre les onduleurs">Tools for learning power inverters</h1></div>
-      <div class="intro-note" data-fr="Les outils sont rangés par séance. S1 : l’onduleur six pas. S2 : le spectre sur une charge RL. S3 : la MLI, d’un bras et sa valeur moyenne glissante à la MLI sinus triphasée. TP : le raccordement au réseau. La transformée de Clarke et la modulation vectorielle sont dans « Pour aller plus loin ».">Tools sorted by session. S1: the six-step inverter. S2: the spectrum on an RL load. S3: PWM, from one leg and its moving average to three-phase sine PWM. TP: grid connection. The Clarke transform and space vector modulation are in “Going further”.</div>
+      <div class="intro-note" data-fr="Les outils sont rangés par séance. S1 : l’onduleur six pas. S2 : le spectre sur une charge RL. S3 : la MLI, d’un bras et sa valeur moyenne glissante à la MLI sinus triphasée. S4 : l’onduleur qui alimente la machine asynchrone. TP : le raccordement au réseau. La transformée de Clarke et la modulation vectorielle sont dans « Pour aller plus loin ».">Tools sorted by session. S1: the six-step inverter. S2: the spectrum on an RL load. S3: PWM, from one leg and its moving average to three-phase sine PWM. S4: the inverter feeding the induction machine. TP: grid connection. The Clarke transform and space vector modulation are in “Going further”.</div>
     </section>
     <div class="module-tabs" role="tablist" aria-label="Course sessions" data-fr-aria-label="Séances du cours">
       <button class="module-tab" id="mod-s1" type="button" role="tab" aria-selected="true" aria-controls="navS1" tabindex="0" data-module="s1"><span class="module-code">S1</span><span class="module-name" data-fr="Onduleur six pas">Six-step inverter</span></button>
       <button class="module-tab" id="mod-s2" type="button" role="tab" aria-selected="false" aria-controls="navS2" tabindex="-1" data-module="s2"><span class="module-code">S2</span><span class="module-name" data-fr="Spectre et charge RL">Spectrum and RL load</span></button>
       <button class="module-tab" id="mod-s3" type="button" role="tab" aria-selected="false" aria-controls="navS3" tabindex="-1" data-module="s3"><span class="module-code">S3</span><span class="module-name" data-fr="MLI sinus triphasée">Three-phase sine PWM</span></button>
+      <button class="module-tab" id="mod-s4" type="button" role="tab" aria-selected="false" aria-controls="navS4" tabindex="-1" data-module="s4"><span class="module-code">S4</span><span class="module-name" data-fr="Machine asynchrone">Induction machine</span></button>
       <button class="module-tab" id="mod-tp" type="button" role="tab" aria-selected="false" aria-controls="navTP" tabindex="-1" data-module="tp"><span class="module-code">TP</span><span class="module-name" data-fr="Raccordement au réseau">Grid connection</span></button>
       <button class="module-tab" id="mod-gf" type="button" role="tab" aria-selected="false" aria-controls="navGF" tabindex="-1" data-module="gf"><span class="module-code">+</span><span class="module-name" data-fr="Pour aller plus loin">Going further</span></button>
     </div>
@@ -825,6 +952,7 @@
       <button class="lesson-tab" id="tab-table" type="button" role="tab" aria-selected="true" aria-controls="tableLesson" tabindex="0" data-hash="s1-states" data-fr="01 / Tableau des états">01 / States table</button>
       <button class="lesson-tab" id="tab-sixstep" type="button" role="tab" aria-selected="false" aria-controls="sixStepLesson" tabindex="-1" data-hash="s1-sixstep" data-fr="02 / Construire les formes d’onde">02 / Six-step builder</button>
       <button class="lesson-tab" id="tab-states" type="button" role="tab" aria-selected="false" aria-controls="statesLesson" tabindex="-1" data-hash="s1-currents" data-fr="03 / Chemins du courant">03 / Current paths</button>
+      <button class="lesson-tab game-tab" id="tab-leg-game" type="button" role="tab" aria-selected="false" aria-controls="legGameLesson" tabindex="-1" data-hash="s1-game"><svg class="tab-icon" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path d="M6 1h12a5 5 0 0 1 4.9 6l-1 5.2a2.5 2.5 0 0 1-4.3 1.2L15 11H9l-2.6 2.4a2.5 2.5 0 0 1-4.3-1.2L1.1 7A5 5 0 0 1 6 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 4.5v4M4 6.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.5" cy="5" r="1.2" fill="currentColor"/><circle cx="18.8" cy="7.8" r="1.2" fill="currentColor"/></svg><span data-fr="04 / Jeu des trois bras">04 / Three-leg game</span></button>
     </nav>
     <nav class="lesson-tabs" id="navS2" data-module="s2" role="tablist" aria-label="S2 tools: spectrum and RL load" data-fr-aria-label="Outils S2 : spectre et charge RL" hidden>
       <button class="lesson-tab" id="tab-spectrum" type="button" role="tab" aria-selected="true" aria-controls="spectrumLesson" tabindex="0" data-hash="s2-spectrum" data-spectrum-context="s2" data-fr="01 / Spectre sur charge RL">01 / RL load spectrum</button>
@@ -834,6 +962,11 @@
       <button class="lesson-tab" id="tab-moving" type="button" role="tab" aria-selected="false" aria-controls="movingLesson" tabindex="-1" data-hash="s3-moving" data-fr="02 / Valeur moyenne glissante">02 / Moving average</button>
       <button class="lesson-tab" id="tab-spectrum3" type="button" role="tab" aria-selected="false" aria-controls="spectrumLesson" tabindex="-1" data-hash="s3-spectrum" data-spectrum-context="s3" data-fr="03 / Spectre MLI">03 / PWM spectrum</button>
       <button class="lesson-tab game-tab" id="tab-game" type="button" role="tab" aria-selected="false" aria-controls="gameLesson" tabindex="-1" data-hash="s3-modulator"><svg class="tab-icon" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path d="M6 1h12a5 5 0 0 1 4.9 6l-1 5.2a2.5 2.5 0 0 1-4.3 1.2L15 11H9l-2.6 2.4a2.5 2.5 0 0 1-4.3-1.2L1.1 7A5 5 0 0 1 6 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 4.5v4M4 6.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.5" cy="5" r="1.2" fill="currentColor"/><circle cx="18.8" cy="7.8" r="1.2" fill="currentColor"/></svg><span data-fr="04 / Modulateur humain">04 / Human modulator</span></button>
+    </nav>
+    <nav class="lesson-tabs" id="navS4" data-module="s4" role="tablist" aria-label="S4 tools: induction machine" data-fr-aria-label="Outils S4 : machine asynchrone" hidden>
+      <button class="lesson-tab" id="tab-uf" type="button" role="tab" aria-selected="true" aria-controls="ufLesson" tabindex="0" data-hash="s4-uf" data-fr="01 / Commande U/f">01 / U/f control</button>
+      <button class="lesson-tab" id="tab-spectrum4" type="button" role="tab" aria-selected="false" aria-controls="spectrumLesson" tabindex="-1" data-hash="s4-spectrum" data-spectrum-context="s4" data-fr="02 / Harmoniques sur la machine">02 / Harmonics on the machine</button>
+      <button class="lesson-tab" id="tab-sizing" type="button" role="tab" aria-selected="false" aria-controls="sizingLesson" tabindex="-1" data-hash="s4-sizing" data-fr="03 / Dimensionnement">03 / Inverter sizing</button>
     </nav>
     <nav class="lesson-tabs" id="navTP" data-module="tp" role="tablist" aria-label="TP tools: grid connection" data-fr-aria-label="Outils TP : raccordement au réseau" hidden>
       <button class="lesson-tab" id="tab-powerflow" type="button" role="tab" aria-selected="true" aria-controls="powerFlowLesson" tabindex="0" data-hash="tp-powerflow" data-fr="01 / Flux de puissance">01 / Power flow</button>
@@ -967,6 +1100,55 @@
         </section>
       </div>
       <details class="model-details"><summary data-fr="Détails du modèle">Model details</summary><div class="details-body" data-fr="Interrupteurs idéaux, charge linéaire équilibrée couplée en étoile (trois impédances égales), pas de temps mort. Interrupteurs : T1/T4 sur le bras A, T3/T6 sur le bras B, T5/T2 sur le bras C, ce qui donne l’ordre d’amorçage T1, T2, … T6 tous les 60°. En conduction 180°, les tensions ne dépendent pas du sens du courant : chaque sortie de bras est toujours reliée à un rail, par son interrupteur ou par sa diode antiparallèle.">Ideal switches, balanced linear star load (three equal impedances), no dead time. Switches: T1/T4 on leg A, T3/T6 on leg B, T5/T2 on leg C, which gives the firing order T1, T2, … T6 every 60°. With 180° conduction the voltages do not depend on the current direction: each leg output is always tied to one rail, through its switch or its antiparallel diode.</div></details>
+    </section>
+    <section class="tl-lesson" id="legGameLesson" role="tabpanel" aria-labelledby="tab-leg-game" hidden>
+      <div class="panel-head"><span class="panel-title" data-fr="Jeu des trois bras / la commande six pas à trois joueurs">Three-leg game / six-step control with three players</span><span class="panel-tag" data-fr="UN BRAS PAR JOUEUR · TEMPS RALENTI">ONE LEG PER PLAYER · TIME SLOWED DOWN</span></div>
+      <div class="game-intro" data-fr="&lt;strong&gt;Trois joueurs, un onduleur.&lt;/strong&gt; Chaque joueur pilote un bras : maintenez un bouton pour fermer l’interrupteur du haut, relâchez-le pour fermer celui du bas. Ensemble, jouez la commande six pas : chaque bras 180° en haut et 180° en bas, les trois bras décalés de 120°. Un temps marque chaque 60°, et la manche dure trois périodes après GO.&lt;span class=&quot;game-key-guide&quot;&gt;Manettes (USB ou Bluetooth, appairées avec l’ordinateur) : appuyez sur un bouton de chacune pour que le navigateur la voie. Elles sont attribuées aux bras A, B, C dans l’ordre où elles sont vues ; « Choisir la manette » permet de changer. Sans manette : touches 1, 5 et 9, ou les boutons Maintenir à l’écran.&lt;/span&gt;"><strong>Three players, one inverter.</strong> Each player drives one leg: hold a button to close the upper switch, release it to close the lower one. Together, play six-step control: each leg 180° up and 180° down, the three legs 120° apart. A beat marks every 60°, and the round lasts three periods after GO.<span class="game-key-guide">Joysticks (USB or Bluetooth, paired with the computer): press a button on each one so the browser sees it. They go to legs A, B, C in the order they are seen; “Assign a joystick” changes it. Without joysticks: keys 1, 5 and 9, or the Hold buttons on the screen.</span></div>
+      <aside class="learn-box" aria-label="Key idea and questions" data-fr-aria-label="Idée clé et questions"><div class="learn-key"><div class="learn-title" data-fr="Idée clé">Key idea</div><p data-fr="La commande six pas n’a pas besoin de modulateur : chaque bras reste simplement 180° sur le rail + et 180° sur le rail −. Tout est dans le timing : le bras B doit suivre A avec 120° de retard, et C doit suivre B avec 120° de retard. Alors un seul bras commute à chaque temps de 60°, dans l’ordre A↑, C↓, B↑, A↓, C↑, B↓, ce qui met en conduction T1, T2, … T6, et v&lt;sub&gt;AN&lt;/sub&gt; devient l’escalier du six pas. Si un bras est en retard, ou ne reste pas 180° en haut et 180° en bas, l’escalier se déforme, les trois phases ne sont plus équilibrées, et les courants le montrent. Des harmoniques absents du six pas apparaissent : rangs pairs, multiples de 3.">Six-step control needs no modulator: each leg simply stays 180° on the + rail and 180° on the − rail. All the work is in the timing: leg B must lag A by 120°, and C must lag B by 120°. Then exactly one leg switches at every 60° beat, in the order A↑, C↓, B↑, A↓, C↑, B↓, which turns on T1, T2, … T6, and v<sub>AN</sub> becomes the six-step staircase. If a leg is late, or does not stay 180° up and 180° down, the staircase deforms, the three phases are no longer balanced, and the currents show it. Harmonics that six-step does not have appear: even ranks, multiples of 3.</p></div><div class="learn-try"><div class="learn-title" data-fr="À essayer">Try it</div><ol><li data-fr="Niveau 1, 12 s par période : jouez une manche en suivant les blocs colorés. Qui commute à chaque temps ? Notez l’ordre.">Level 1, 12 s per period: play a round following the coloured blocks. Who switches at each beat? Write the order.</li><li data-fr="Niveau 2 : la cible disparaît. Avec la règle seulement, décidez ensemble, avant GO, qui commute à chaque temps. Puis jouez.">Level 2: the target disappears. Using only the rule, decide together, before GO, who switches at each beat. Then play.</li><li data-fr="Mettez volontairement un bras en retard d’un temps. Quelle tension simple se déforme ? Que deviennent les trois courants ?">Make one leg one beat late on purpose. Which phase voltage deforms? What happens to the three currents?</li><li data-fr="Sur le bilan, quels rangs apparaissent dans le spectre de v&lt;sub&gt;AN&lt;/sub&gt; alors que le six pas ne devrait pas les avoir ? Comparez avec le spectre de S2.">On the results card, which ranks appear in the spectrum of v<sub>AN</sub> that six-step should not have? Compare with the S2 spectrum.</li><li data-fr="Accélérez. À quelle vitesse la classe ne suit-elle plus ? Un vrai onduleur à 50 Hz commute toutes les 3.3 ms.">Speed up. At which speed does the class stop keeping up? A real inverter at 50 Hz switches every 3.3 ms.</li></ol></div></aside>
+      <div class="tl-layout">
+        <section class="tl-scope-panel" aria-labelledby="tlScopeTitle">
+          <div class="panel-head"><span class="panel-title" id="tlScopeTitle" data-fr="Tensions de bras, tension simple et courants">Leg voltages, phase voltage and currents</span><span class="panel-tag" data-fr="PASSÉ À GAUCHE · À VENIR À DROITE">PAST ON THE LEFT · COMING ON THE RIGHT</span></div>
+          <div class="tl-scroll"><svg id="tlScope" viewBox="0 0 1000 440" role="img" aria-label="Scrolling plot of the three leg voltages, of v_AN and of the three load currents, with the beats" data-fr-aria-label="Tracé défilant des trois tensions de bras, de v_AN et des trois courants de charge, avec les temps"></svg></div>
+        </section>
+        <aside class="tl-side" aria-label="Round settings" data-fr-aria-label="Réglages de la manche">
+          <div class="game-actions"><button class="game-action" id="tlStart" type="button"></button><button class="game-action secondary" id="tlReset" type="button" data-fr="Réinitialiser">Reset</button></div>
+          <div class="tl-group"><span class="tl-group-label" id="tlLevelLabel" data-fr="Niveau">Level</span><div class="spectrum-mode" role="group" aria-labelledby="tlLevelLabel"><button type="button" data-tl-level="1" aria-pressed="true" data-fr="1 · cible affichée">1 · target shown</button><button type="button" data-tl-level="2" aria-pressed="false" data-fr="2 · règle seulement">2 · rule only</button></div></div>
+          <div class="tl-rule" id="tlRule" hidden data-fr="&lt;strong&gt;Règle :&lt;/strong&gt; chaque bras reste 180° en haut puis 180° en bas. B suit A avec 120° de retard, C suit B avec 120° de retard. À GO, le bras A monte. Un seul bras commute par temps : lequel ?"><strong>Rule:</strong> each leg stays 180° up, then 180° down. B lags A by 120°, C lags B by 120°. At GO, leg A goes up. Only one leg switches per beat: which one?</div>
+          <div class="tl-group"><label class="tl-group-label" for="tlSpeed" data-fr="Vitesse">Speed</label><input id="tlSpeed" type="range" min="0" max="6" step="1" value="2"><output id="tlSpeedOut" for="tlSpeed"></output></div>
+          <label class="states-check"><input type="checkbox" id="tlBeat" checked><span data-fr="&lt;strong&gt;Bip à chaque temps&lt;/strong&gt; (tous les 60°, plus aigu au début de chaque période)"><strong>Beep on every beat</strong> (every 60°, higher at the start of each period)</span></label>
+          <div class="lg-readout" id="tlReadout" aria-live="polite"></div>
+        </aside>
+      </div>
+      <div class="tl-players" id="tlPlayers" role="group" aria-label="Players" data-fr-aria-label="Joueurs"></div>
+      <div class="tl-bottom">
+        <section aria-labelledby="tlCircuitTitle">
+          <div class="panel-head"><span class="panel-title" id="tlCircuitTitle" data-fr="Onduleur et charge RL en étoile">Inverter and star RL load</span><output class="game-circuit-state" id="tlCircuitState"></output></div>
+          <div class="tl-scroll"><svg id="tlCircuit" viewBox="0 0 900 340" role="img" aria-label="Inverter with the switches set by the three players, and the balanced star RL load with its currents" data-fr-aria-label="Onduleur avec les interrupteurs réglés par les trois joueurs, et la charge RL équilibrée en étoile avec ses courants"></svg></div>
+        </section>
+        <section aria-labelledby="tlDialTitle">
+          <div class="panel-head"><span class="panel-title" id="tlDialTitle" data-fr="Horloge des temps">Beat clock</span><span class="panel-tag" data-fr="ÉTAT PRODUIT AU CENTRE">STATE PRODUCED IN THE CENTRE</span></div>
+          <svg id="tlDial" viewBox="0 0 380 290" role="img" aria-label="Clock of one period divided into six 60° sectors, with the present angle and the state produced by the players" data-fr-aria-label="Horloge d’une période en six secteurs de 60°, avec l’angle actuel et l’état produit par les joueurs"></svg>
+          <div class="tl-note" data-fr="Un tour = une période, un secteur = 60°. Au niveau 1, chaque secteur montre l’état à produire et chaque frontière l’interrupteur qui s’amorce. Au niveau 2, c’est à vous de les trouver. Au centre, l’état produit (vert si correct au niveau 1).">One turn = one period, one sector = 60°. At level 1, each sector shows the state to produce and each boundary the switch that turns on. At level 2, it is up to you to find them. In the centre, the state produced (green when right at level 1).</div>
+        </section>
+      </div>
+      <details class="model-details"><summary data-fr="Détails du modèle">Model details</summary><div class="details-body" data-fr="Interrupteurs idéaux en commande complémentaire : chaque joueur règle un bras, bouton maintenu = interrupteur du haut fermé. Charge RL équilibrée en étoile, R = 10 Ω et L = 50 mH par phase, N non relié, E = 400 V (comme dans l’onglet 03). Une période à l’écran représente 20 ms du circuit (50 Hz) : le curseur de vitesse change seulement la lenteur du jeu, les courants gardent la même forme. Avant GO, une demi-période de compte à rebours laisse les courants s’établir ; elle n’est pas notée. « En phase » : part du temps où chaque bras est dans son état six pas, de GO à la fin de la troisième période. Une commutation est à l’heure si elle tombe à moins de 0.3 s de son temps. Le spectre de v&lt;sub&gt;AN&lt;/sub&gt; est calculé sur les trois périodes jouées (rangs 1 à 19), et son THD à partir de la valeur efficace : 31 % pour un six pas parfait. Les manettes sont lues par l’API Gamepad du navigateur : n’importe quel bouton, ou le joystick gauche poussé vers le haut, ferme l’interrupteur du haut. Certains navigateurs ne voient une manette qu’après l’appui sur l’un de ses boutons, page ouverte.">Ideal switches with complementary control: each player sets one leg, button held = upper switch closed. Balanced star RL load, R = 10 Ω and L = 50 mH per phase, N not connected, E = 400 V (as in tab 03). One period on screen stands for 20 ms of circuit (50 Hz): the speed slider only changes how slowly it is played, so the currents keep the same shape. Before GO, half a period of countdown lets the currents build up; it is not scored. “In step”: share of the time each leg is in its six-step state, from GO to the end of the third period. A switching is on time when it falls within 0.3 s of its beat. The spectrum of v<sub>AN</sub> is computed over the three periods played (ranks 1 to 19), and its THD from the RMS value: 31 % for perfect six-step. Joysticks are read with the browser Gamepad API: any button, or the left stick pushed up, closes the upper switch. Some browsers only see a joystick after one of its buttons has been pressed on the page.</div></details>
+      <div class="game-result-backdrop" id="tlResult" hidden>
+        <section class="game-result tl-result-card" role="dialog" aria-modal="true" aria-labelledby="tlResultTitle" aria-describedby="tlResultMessage">
+          <div class="result-card-head">
+            <div class="result-mood"><svg class="result-face" id="tlResultFace" viewBox="0 0 120 120" role="img" aria-label="Round result face" data-fr-aria-label="Visage du résultat de la manche"><circle cx="60" cy="60" r="54" fill="#f1cf68" stroke="#17231f" stroke-width="2" /><circle cx="43" cy="51" r="4" fill="#17231f" /><circle cx="77" cy="51" r="4" fill="#17231f" /><path class="face-brow" d="M37 39 L50 39 M70 39 L83 39" fill="none" stroke="#17231f" stroke-width="3" stroke-linecap="round" /><path class="face-mouth" id="tlResultMouth" d="M35 72 Q60 98 85 72" /></svg><div><div class="result-card-kicker" id="tlResultKicker"></div><h2 class="result-card-title" id="tlResultTitle"></h2></div></div>
+            <button class="game-action secondary" id="closeTlResult" type="button" data-fr="Retour au jeu">Back to the game</button>
+          </div>
+          <p class="grid-result-message" id="tlResultMessage"></p>
+          <div class="result-summary">
+            <div class="result-stat"><span class="result-stat-label" data-fr="En phase">In step</span><output id="tlResultMatch" class="result-stat-value">—</output></div>
+            <div class="result-stat"><span class="result-stat-label" id="tlResultHitsLabel"></span><output id="tlResultHits" class="result-stat-value">—</output></div>
+            <div class="result-stat"><span class="result-stat-label" data-fr="Écart moyen de timing">Mean timing error</span><output id="tlResultError" class="result-stat-value">—</output></div>
+            <div class="result-stat"><span class="result-stat-label" data-fr="THD de v&lt;sub&gt;AN&lt;/sub&gt; · six pas : 31 %">THD of v<sub>AN</sub> · six-step: 31%</span><output id="tlResultThd" class="result-stat-value">—</output></div>
+          </div>
+          <svg id="tlResultPlot" viewBox="0 0 1000 400" role="img" aria-label="Phase voltage and current produced during the round, and the harmonics of v_AN compared with six-step" data-fr-aria-label="Tension simple et courant produits pendant la manche, et harmoniques de v_AN comparés au six pas"></svg>
+          <div class="result-card-note" data-fr="Les rangs pairs et les multiples de 3 n’existent pas en six pas parfait : ils mesurent les erreurs de timing de l’équipe.">Even ranks and multiples of 3 do not exist in perfect six-step: they measure the team’s timing errors.</div>
+        </section>
+      </div>
     </section>
     <div class="lesson-page" id="svmLesson" role="tabpanel" aria-labelledby="tab-svm" hidden>
     <div class="lesson-lead">
@@ -1164,25 +1346,28 @@
       <details class="model-details"><summary data-fr="Détails du modèle">Model details</summary><div class="details-body" data-fr="Interrupteurs idéaux, sans temps mort. Échantillonnage naturel : T1 conduit tant que r &gt; c(t), et la porteuse triangulaire va de +1 à −1 et revient pendant T&lt;sub&gt;dec&lt;/sub&gt;. f&lt;sub&gt;1&lt;/sub&gt; = 50 Hz et f&lt;sub&gt;dec&lt;/sub&gt; = m&lt;sub&gt;f&lt;/sub&gt;·f&lt;sub&gt;1&lt;/sub&gt;, gardée basse ici pour que chaque impulsion reste visible (en TP, f&lt;sub&gt;dec&lt;/sub&gt; est bien plus élevée). La fenêtre est centrée sur t ; une fenêtre qui se termine en t donne la même courbe, retardée de T&lt;sub&gt;dec&lt;/sub&gt;/2. Avec un m&lt;sub&gt;f&lt;/sub&gt; pair et petit (4 par exemple), la valeur moyenne sur 50 Hz n’est pas exactement nulle : une raie latérale de la porteuse tombe à 0 Hz ; les valeurs impaires de m&lt;sub&gt;f&lt;/sub&gt; l’évitent. Le régime permanent est affiché : les formes d’onde se répètent toutes les 20 ms, donc une fenêtre qui dépasse un bord de la courbe continue de l’autre côté. La charge RL est branchée entre A et le point milieu 0 (R = 10 Ω) : elle voit toujours v&lt;sub&gt;A0&lt;/sub&gt;, quelle que soit la référence choisie pour mesurer la tension. Modèle moyen : le bras est remplacé par une source de tension égale à (2α − 1)·E/2, avec α = (1 + r)/2 limité à 0 ≤ α ≤ 1.">Ideal switches, no dead time. Natural sampling: T1 conducts while r > c(t), and the triangular carrier goes from +1 to −1 and back during T<sub>dec</sub>. f<sub>1</sub> = 50 Hz and f<sub>dec</sub> = m<sub>f</sub>·f<sub>1</sub>, kept low here so that each pulse stays visible (in the TP, f<sub>dec</sub> is much higher). The window is centred on t; a window that ends at t gives the same curve, delayed by T<sub>dec</sub>/2. With a small even m<sub>f</sub> (4, for example), the 50 Hz average is not exactly zero: a sideband of the carrier falls at 0 Hz; odd values of m<sub>f</sub> avoid this. The steady state is shown: the waveforms repeat every 20 ms, so a window that goes past an edge of the plot continues at the other edge. The RL load is connected between A and the midpoint 0 (R = 10 Ω), so it always sees v<sub>A0</sub>, whatever reference is used to measure the voltage. Averaged model: the leg is replaced by a voltage source equal to (2α − 1)·E/2, with α = (1 + r)/2 limited to 0 ≤ α ≤ 1.</div></details>
     </section>
     <section class="spectrum-lesson" id="spectrumLesson" role="tabpanel" aria-labelledby="tab-spectrum" hidden>
-      <div class="panel-head"><span class="panel-title" data-fr="Spectre de sortie / charge RL par phase">Output spectrum / RL phase load</span><span class="panel-tag" data-fr="FONDAMENTAL 50 Hz · ONDULEUR DEUX NIVEAUX IDÉAL">50 Hz FUNDAMENTAL · IDEAL TWO-LEVEL INVERTER</span></div>
-      <div class="transform-intro" data-fr="Observez le spectre de la tension simple de l’onduleur et celui du courant dans une charge R-L série. Choisissez la stratégie de modulation, réglez la charge et, en MLI, les rapports m&lt;sub&gt;a&lt;/sub&gt; et m&lt;sub&gt;f&lt;/sub&gt; : les harmoniques se déplacent et l’inductance les atténue.">See the spectrum of the inverter phase-to-neutral voltage, and of the current in a series R-L load. Choose the modulation strategy, adjust the load and, for PWM, the ratios m<sub>a</sub> and m<sub>f</sub>: the harmonics move, and the inductance attenuates them.</div>
+      <div class="panel-head"><span class="panel-title" id="spectrumPanelTitle" data-fr="Spectre de sortie / charge RL par phase">Output spectrum / RL phase load</span><span class="panel-tag" id="spectrumPanelTag" data-fr="FONDAMENTAL 50 Hz · ONDULEUR DEUX NIVEAUX IDÉAL">50 Hz FUNDAMENTAL · IDEAL TWO-LEVEL INVERTER</span></div>
+      <div class="transform-intro" id="spectrumIntro" data-fr="Observez le spectre de la tension simple de l’onduleur et celui du courant dans une charge R-L série. Choisissez la stratégie de modulation, réglez la charge et, en MLI, les rapports m&lt;sub&gt;a&lt;/sub&gt; et m&lt;sub&gt;f&lt;/sub&gt; : les harmoniques se déplacent et l’inductance les atténue.">See the spectrum of the inverter phase-to-neutral voltage, and of the current in a series R-L load. Choose the modulation strategy, adjust the load and, for PWM, the ratios m<sub>a</sub> and m<sub>f</sub>: the harmonics move, and the inductance attenuates them.</div>
       <aside class="learn-box" data-spectrum-context="s2" aria-label="Key idea and questions" data-fr-aria-label="Idée clé et questions"><div class="learn-key"><div class="learn-title" data-fr="Idée clé">Key idea</div><p data-fr="La tension simple six pas est périodique mais pas sinusoïdale. Sa série de Fourier contient le fondamental, de crête 2E/π, et seulement les harmoniques de rang n = 6k ± 1 (5, 7, 11, 13…), d’amplitude V&lt;sub&gt;1&lt;/sub&gt;/n : ni harmoniques pairs, ni multiples de 3. La charge RL divise chaque tension harmonique par |R + jnωL|, qui augmente avec n. Le courant est donc bien plus proche d’une sinusoïde que la tension (THD ≈ 31 %).">The six-step phase voltage is periodic but not sinusoidal. Its Fourier series contains the fundamental, peak 2E/π, and only the harmonics of rank n = 6k ± 1 (5, 7, 11, 13…), each with amplitude V<sub>1</sub>/n: no even and no triplen harmonics. The RL load divides each harmonic voltage by |R + jnωL|, which grows with n. So the current is much closer to a sine wave than the voltage (THD ≈ 31%).</p></div><div class="learn-try"><div class="learn-title" data-fr="À essayer">Try it</div><ol><li data-fr="Lisez le fondamental et le THD de tension. Comparez avec 2E/π (crête) et 31 %.">Read the voltage fundamental and THD. Compare them with 2E/π (peak) and 31%.</li><li data-fr="Dans la liste à droite, l’harmonique 5 vaut-il un cinquième du fondamental ? Voyez-vous un harmonique 3 ?">In the list on the right, is the 5th harmonic one fifth of the fundamental? Do you see a 3rd harmonic?</li><li data-fr="Passez sur Courant. Pourquoi l’harmonique 5 diminue-t-il plus que le fondamental ? Prédisez le THD de courant si vous doublez L, puis vérifiez.">Switch to Current. Why does the 5th harmonic shrink more than the fundamental? Predict the current THD if you double L, then check.</li><li data-fr="En six pas, comment changer le fondamental sans changer E ? Essayez la MLI sinus pour voir la réponse de la séance S3.">With six-step, how could you change the fundamental without changing E? Try Sine PWM to see the answer of session S3.</li></ol></div></aside>
       <aside class="learn-box" data-spectrum-context="s3" aria-label="Key idea and questions" data-fr-aria-label="Idée clé et questions" hidden><div class="learn-key"><div class="learn-title" data-fr="Idée clé">Key idea</div><p data-fr="La MLI sinus compare trois références sinusoïdales décalées de 120° à une seule porteuse triangulaire de fréquence f&lt;sub&gt;s&lt;/sub&gt; = m&lt;sub&gt;f&lt;/sub&gt;·f&lt;sub&gt;1&lt;/sub&gt;. Le fondamental est réglé par m&lt;sub&gt;a&lt;/sub&gt; : sa crête vaut m&lt;sub&gt;a&lt;/sub&gt;·E/2 tant que m&lt;sub&gt;a&lt;/sub&gt; ≤ 1. Les harmoniques sont repoussés en bandes autour de m&lt;sub&gt;f&lt;/sub&gt;, 2m&lt;sub&gt;f&lt;/sub&gt;… et la charge les filtre facilement car ils sont à haute fréquence. Avec m&lt;sub&gt;f&lt;/sub&gt; impair, la tension garde sa symétrie de demi-onde : pas d’harmoniques pairs. Avec m&lt;sub&gt;f&lt;/sub&gt; multiple de 3, les trois phases ont des formes d’onde identiques, simplement décalées de 120°.">Sine PWM compares three sinusoidal references, shifted by 120°, with one triangular carrier at f<sub>s</sub> = m<sub>f</sub>·f<sub>1</sub>. The fundamental is set by m<sub>a</sub>: its peak is m<sub>a</sub>·E/2 as long as m<sub>a</sub> ≤ 1. The harmonics are pushed into bands around m<sub>f</sub>, 2m<sub>f</sub>… and the load filters them easily because they are at high frequency. With m<sub>f</sub> odd, the voltage keeps its half-wave symmetry: no even harmonics. With m<sub>f</sub> a multiple of 3, the three phases get identical waveforms, just shifted by 120°.</p></div><div class="learn-try"><div class="learn-title" data-fr="À essayer">Try it</div><ol><li data-fr="Faites varier m&lt;sub&gt;a&lt;/sub&gt; de 0 à 1. Le fondamental suit-il m&lt;sub&gt;a&lt;/sub&gt;·E/2 ? (le spectre affiche des valeurs efficaces)">Vary m<sub>a</sub> from 0 to 1. Does the fundamental follow m<sub>a</sub>·E/2? (the spectrum shows RMS values)</li><li data-fr="Réglez m&lt;sub&gt;f&lt;/sub&gt; = 21, puis 42, puis 20. Où sont les bandes d’harmoniques et quels rangs apparaissent ?">Set m<sub>f</sub> = 21, then 42, then 20. Where are the harmonic bands, and which ranks appear?</li><li data-fr="Dépassez m&lt;sub&gt;a&lt;/sub&gt; = 1. Que deviennent le fondamental et les harmoniques de rang bas (5, 7) ?">Go above m<sub>a</sub> = 1. What happens to the fundamental and to the low-order harmonics (5, 7)?</li><li data-fr="Doublez m&lt;sub&gt;f&lt;/sub&gt;, puis doublez L. Lequel réduit le plus le THD de courant ? Comparez enfin avec le six pas.">Double m<sub>f</sub>, then double L. Which one reduces the current THD most? Finally, compare with six-step.</li></ol></div></aside>
+      <aside class="learn-box" data-spectrum-context="s4" aria-label="Key idea and questions" data-fr-aria-label="Idée clé et questions" hidden><div class="learn-key"><div class="learn-title" data-fr="Idée clé">Key idea</div><p data-fr="Pour le fondamental, la machine n’est pas une charge RL : son courant dépend de la vitesse par le glissement g, et près de N&lt;sub&gt;s&lt;/sub&gt; le terme R&lt;sub&gt;R&lt;/sub&gt;′/g est grand. Pour un harmonique de rang n, le champ tournant tourne n fois plus vite que celui du fondamental (en sens inverse pour 5, 11…, dans le même sens pour 7, 13…). Vu du rotor, le glissement est proche de 1, R&lt;sub&gt;R&lt;/sub&gt;′/g est petit, et la branche rotorique L&lt;sub&gt;fR&lt;/sub&gt; court-circuite l’inductance magnétisante L&lt;sub&gt;S&lt;/sub&gt;. La machine se comporte alors comme R&lt;sub&gt;S&lt;/sub&gt; + jnω·σL&lt;sub&gt;S&lt;/sub&gt;, avec σL&lt;sub&gt;S&lt;/sub&gt; = L&lt;sub&gt;S&lt;/sub&gt; ∥ L&lt;sub&gt;fR&lt;/sub&gt; = 17.5 mH : ce que vous avez vu sur la charge RL (S2, S3) reste vrai pour les harmoniques. Les courants harmoniques de rang 5 et 7 agissent aussi sur le flux et donnent une ondulation de couple à 6·f&lt;sub&gt;S&lt;/sub&gt; = 300 Hz, que vous verrez en TP.">For the fundamental, the machine is not an RL load: its current depends on the speed through the slip g, and near N<sub>s</sub> the term R<sub>R</sub>′/g is large. For a harmonic of rank n, the rotating field turns n times faster than the fundamental one (backwards for 5, 11…, forwards for 7, 13…). Seen from the rotor the slip is close to 1, R<sub>R</sub>′/g is small, and the rotor branch L<sub>fR</sub> short-circuits the magnetising inductance L<sub>S</sub>. The machine then behaves like R<sub>S</sub> + jnω·σL<sub>S</sub>, with σL<sub>S</sub> = L<sub>S</sub> ∥ L<sub>fR</sub> = 17.5 mH: what you saw on the RL load (S2, S3) holds for the harmonics. The 5th and 7th harmonic currents also act on the flux and give a torque ripple at 6·f<sub>S</sub> = 300 Hz, which you will see in the TP.</p></div><div class="learn-try"><div class="learn-title" data-fr="À essayer">Try it</div><ol><li data-fr="Six pas à N = 2770 tr/min, vue Courant : comparez les raies harmoniques aux cercles du modèle RL R&lt;sub&gt;S&lt;/sub&gt; + jnω·σL&lt;sub&gt;S&lt;/sub&gt;. À partir de quel rang sont-ils d’accord ?">Six-step at N = 2770 rpm, Current view: compare the harmonic lines with the circles of the RL model R<sub>S</sub> + jnω·σL<sub>S</sub>. From which rank do they agree?</li><li data-fr="Dans la liste des impédances, comparez la machine au modèle RL à 50 Hz, puis à 250 Hz. Pourquoi un tel écart à 50 Hz ?">In the impedance list, compare the machine with the RL model at 50 Hz, then at 250 Hz. Why such a difference at 50 Hz?</li><li data-fr="Déplacez la vitesse N de 0 à 3000 tr/min. Quelles raies changent : le fondamental ou les harmoniques ? Pourquoi ?">Move the speed N from 0 to 3000 rpm. Which lines change: the fundamental or the harmonics? Why?</li><li data-fr="Passez en MLI sinus + harmonique 3 avec m&lt;sub&gt;a&lt;/sub&gt; = 1.15. Comparez le fondamental et le THD de courant avec le six pas. Lequel donne la plus petite ondulation de couple ?">Switch to sine PWM + 3rd harmonic with m<sub>a</sub> = 1.15. Compare the fundamental and the current THD with six-step. Which one gives the smaller torque ripple?</li><li data-fr="Diminuez m&lt;sub&gt;f&lt;/sub&gt;. Quand les courants harmoniques deviennent-ils comparables à ceux du six pas ?">Lower m<sub>f</sub>. When do the harmonic currents become comparable with those of six-step?</li></ol></div></aside>
       <div class="spectrum-modbar">
         <span class="spectrum-modbar-label" id="modulationLabel" data-fr="Modulation">Modulation</span>
         <div class="spectrum-mode" role="group" aria-labelledby="modulationLabel">
           <button type="button" data-modulation="sixstep" aria-pressed="true" data-fr="Six pas">Six-step</button>
           <button type="button" data-modulation="spwm" aria-pressed="false" data-fr="MLI sinus">Sine PWM</button>
+          <button type="button" data-modulation="spwm3" aria-pressed="false" data-fr="MLI sinus + harmonique 3">Sine PWM + 3rd harmonic</button>
           <button type="button" data-modulation="svm" aria-pressed="false" data-fr="SVM (pour aller plus loin)">SVM (going further)</button>
         </div>
         <span class="spectrum-modbar-note" id="modulationNote" aria-live="polite"></span>
       </div>
       <div class="spectrum-controls">
-        <div class="spectrum-control"><label for="loadR" data-fr="Résistance de charge R">Load resistance R</label><input id="loadR" type="range" min="1" max="30" step="0.5" value="8"><output id="loadROut">8 Ω</output></div>
-        <div class="spectrum-control"><label for="loadL" data-fr="Inductance de charge L">Load inductance L</label><input id="loadL" type="range" min="0.2" max="30" step="0.1" value="8"><output id="loadLOut">8 mH</output></div>
+        <div class="spectrum-control" id="loadRControl"><label for="loadR" data-fr="Résistance de charge R">Load resistance R</label><input id="loadR" type="range" min="0.5" max="30" step="0.5" value="8"><output id="loadROut">8 Ω</output></div>
+        <div class="spectrum-control" id="loadLControl"><label for="loadL" data-fr="Inductance de charge L">Load inductance L</label><input id="loadL" type="range" min="0.2" max="30" step="0.1" value="8"><output id="loadLOut">8 mH</output></div>
         <div class="spectrum-control" id="ratioControl"><label for="spectrumRatio" data-fr="Rapport de fréquence &lt;span class=&quot;sym&quot;&gt;m&lt;sub&gt;f&lt;/sub&gt;&lt;/span&gt;">Frequency ratio <span class="sym">m<sub>f</sub></span></label><input id="spectrumRatio" type="range" min="3" max="399" step="1" value="21"><output id="spectrumRatioOut">21</output></div>
         <div class="spectrum-control" id="maControl"><label for="spectrumModulation" data-fr="Rapport d’amplitude &lt;span class=&quot;sym&quot;&gt;m&lt;sub&gt;a&lt;/sub&gt;&lt;/span&gt;">Amplitude ratio <span class="sym">m<sub>a</sub></span></label><input id="spectrumModulation" type="range" min="0" max="1.3" step="0.01" value="0.8"><output id="spectrumModulationOut">0.80</output></div>
         <div class="spectrum-control"><label for="spectrumBus" data-fr="Tension du bus continu E">DC bus voltage E</label><input id="spectrumBus" type="range" min="100" max="800" step="10" value="400"><output id="spectrumBusOut">400 V</output></div>
+        <div class="spectrum-control" id="speedControl" hidden><label for="spectrumSpeed" data-fr="Vitesse imposée N">Imposed speed N</label><input id="spectrumSpeed" type="range" min="0" max="3000" step="10" value="2770"><output id="spectrumSpeedOut"></output></div>
       </div>
       <div class="spectrum-summary" aria-live="polite">
         <div class="spectrum-metric"><span class="spectrum-metric-label" data-fr="Fondamental de tension">Voltage fundamental</span><output id="voltageFundamental" class="spectrum-metric-value">—</output></div>
@@ -1196,8 +1381,8 @@
           <div class="spectrum-chart-head">
             <div class="panel-title" data-fr="Spectre d’amplitude unilatéral / valeurs efficaces">Single-sided amplitude spectrum / RMS</div>
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-              <div class="spectrum-mode" role="group" aria-label="Spectrum signal" data-fr-aria-label="Signal affiché"><button type="button" data-spectrum-mode="voltage" aria-pressed="true" data-fr="Tension">Voltage</button><button type="button" data-spectrum-mode="current" aria-pressed="false" data-fr="Courant">Current</button></div>
-              <div class="spectrum-legend"><span data-fr="&lt;i class=&quot;spectrum-swatch&quot;&gt;&lt;/i&gt;Spectre de raies"><i class="spectrum-swatch"></i>Line spectrum</span></div>
+              <div class="spectrum-mode" role="group" aria-label="Spectrum signal" data-fr-aria-label="Signal affiché"><button type="button" data-spectrum-mode="voltage" aria-pressed="true" data-fr="Tension">Voltage</button><button type="button" data-spectrum-mode="current" aria-pressed="false" data-fr="Courant">Current</button></div><div class="spectrum-range"><span class="spectrum-range-label" data-fr="Axe des fréquences">Frequency axis</span><div class="spectrum-mode" role="group" aria-label="Range of the frequency axis" data-fr-aria-label="Étendue de l’axe des fréquences"><button type="button" data-spectrum-range="auto" aria-pressed="true">Auto</button><button type="button" data-spectrum-range="1000" aria-pressed="false">0–1 kHz</button><button type="button" data-spectrum-range="5000" aria-pressed="false">0–5 kHz</button><button type="button" data-spectrum-range="25000" aria-pressed="false">0–25 kHz</button></div></div>
+              <div class="spectrum-legend"><span data-fr="&lt;i class=&quot;spectrum-swatch&quot;&gt;&lt;/i&gt;Spectre de raies"><i class="spectrum-swatch"></i>Line spectrum</span><span id="spectrumRlKey" hidden><i class="spectrum-ring"></i><span class="rl-text" data-fr="modèle RL R&lt;sub&gt;S&lt;/sub&gt; + jnω·σL&lt;sub&gt;S&lt;/sub&gt;">RL model R<sub>S</sub> + jnω·σL<sub>S</sub></span></span></div>
             </div>
           </div>
           <svg id="spectrumPlot" viewBox="0 0 900 390" role="img" aria-label="Frequency spectrum of phase voltage or load current with fundamental and switching harmonics" data-fr-aria-label="Spectre en fréquence de la tension de phase ou du courant de charge, avec le fondamental et les harmoniques de découpage"></svg>
@@ -1295,6 +1480,58 @@
           <div class="result-card-note" data-fr="Traits fins : les tensions phase-neutre commutées produites par vos vecteurs. Elles ne peuvent prendre que les niveaux 0, ±0,5 et ±1 pu, soit 0, ±E/3 et ±2E/3. Traits pointillés : leur moyenne sur chaque période Ts. Les valeurs sont en pu de la longueur des vecteurs actifs (2E/3).">Thin lines: the switched phase-to-neutral voltages produced by your vectors. They can only take the levels 0, ±0.5 and ±1 pu, that is 0, ±E/3 and ±2E/3. Dashed lines: their average over each Ts. Values are in pu of the active-vector length (2E/3).</div>
         </section>
       </div>
+    </section>
+    <section class="uf-lesson" id="ufLesson" role="tabpanel" aria-labelledby="tab-uf" hidden>
+      <div class="panel-head"><span class="panel-title" data-fr="Commande U/f / caractéristiques couple–vitesse de la machine asynchrone">U/f control / torque–speed curves of the induction machine</span><span class="panel-tag" data-fr="MODÈLE PAR PHASE · RÉGIME PERMANENT">PER-PHASE MODEL · STEADY STATE</span></div>
+      <div class="transform-intro" data-fr="L’onduleur alimente maintenant la machine asynchrone de la partie machines (V&lt;sub&gt;Sn&lt;/sub&gt; = 230 V, f&lt;sub&gt;Sn&lt;/sub&gt; = 50 Hz, N&lt;sub&gt;n&lt;/sub&gt; = 2770 tr/min). Choisissez la fréquence statorique f&lt;sub&gt;S&lt;/sub&gt; et la façon dont l’onduleur règle la tension V&lt;sub&gt;S&lt;/sub&gt; quand f&lt;sub&gt;S&lt;/sub&gt; change. La caractéristique couple–vitesse se déplace, et la machine se stabilise là où elle croise celle de la charge.">The inverter now feeds the induction machine of the machines part (V<sub>Sn</sub> = 230 V, f<sub>Sn</sub> = 50 Hz, N<sub>n</sub> = 2770 rpm). Choose the stator frequency f<sub>S</sub> and how the inverter sets the voltage V<sub>S</sub> when f<sub>S</sub> changes. The torque–speed curve moves, and the machine settles where it crosses the load curve.</div>
+      <aside class="learn-box" aria-label="Key idea and questions" data-fr-aria-label="Idée clé et questions"><div class="learn-key"><div class="learn-title" data-fr="Idée clé">Key idea</div><p data-fr="La fréquence fixe la vitesse de synchronisme, N&lt;sub&gt;s&lt;/sub&gt; = 60·f&lt;sub&gt;S&lt;/sub&gt;/ρ, et la machine tourne un peu en dessous. Le couple qu’elle peut fournir dépend du flux statorique, Φ&lt;sub&gt;S&lt;/sub&gt; ≈ V&lt;sub&gt;S&lt;/sub&gt;/ω&lt;sub&gt;S&lt;/sub&gt;. Pour changer la vitesse sans changer le flux, V&lt;sub&gt;S&lt;/sub&gt; doit suivre f&lt;sub&gt;S&lt;/sub&gt; : c’est la commande U/f. À flux constant, la caractéristique couple–vitesse glisse latéralement sans changer de forme. Si V&lt;sub&gt;S&lt;/sub&gt; reste fixe quand f&lt;sub&gt;S&lt;/sub&gt; diminue, le flux augmente : le fer sature et le courant magnétisant explose. À basse fréquence, la chute R&lt;sub&gt;S&lt;/sub&gt;·I&lt;sub&gt;S&lt;/sub&gt; n’est plus négligeable devant V&lt;sub&gt;S&lt;/sub&gt; : le flux et le couple chutent, sauf si l’onduleur ajoute R&lt;sub&gt;S&lt;/sub&gt;·I&lt;sub&gt;S&lt;/sub&gt; (compensation). Au-delà de f&lt;sub&gt;Sn&lt;/sub&gt;, l’onduleur n’a plus de tension en réserve : le flux diminue en 1/f&lt;sub&gt;S&lt;/sub&gt; (défluxage).">The frequency sets the synchronous speed, N<sub>s</sub> = 60·f<sub>S</sub>/ρ, and the machine runs a little below it. The torque it can give depends on the stator flux, Φ<sub>S</sub> ≈ V<sub>S</sub>/ω<sub>S</sub>. To change the speed without changing the flux, V<sub>S</sub> must follow f<sub>S</sub>: this is U/f control. At constant flux, the torque–speed curve slides sideways without changing shape. If V<sub>S</sub> stays fixed while f<sub>S</sub> drops, the flux rises: the iron saturates and the magnetising current explodes. At low f<sub>S</sub>, the drop R<sub>S</sub>·I<sub>S</sub> is no longer small compared with V<sub>S</sub>: the flux and the torque drop, unless the inverter adds R<sub>S</sub>·I<sub>S</sub> (compensation). Above f<sub>Sn</sub>, the inverter has no voltage left: the flux decreases as 1/f<sub>S</sub> (field weakening).</p></div><div class="learn-try"><div class="learn-title" data-fr="À essayer">Try it</div><ol><li data-fr="À 50 Hz avec la charge à couple constant, relevez N, g et I&lt;sub&gt;S&lt;/sub&gt;. Réglez ensuite f&lt;sub&gt;S&lt;/sub&gt; = 25 Hz en U/f. De combien N a-t-elle changé ? Et N&lt;sub&gt;s&lt;/sub&gt; − N ?">At 50 Hz with the constant-torque load, read N, g and I<sub>S</sub>. Then set f<sub>S</sub> = 25 Hz in U/f. How much did N change? And N<sub>s</sub> − N?</li><li data-fr="Choisissez « V&lt;sub&gt;S&lt;/sub&gt; fixe » et descendez à f&lt;sub&gt;S&lt;/sub&gt; = 10 Hz. Que deviennent le flux et I&lt;sub&gt;S&lt;/sub&gt; ? Pourquoi une vraie machine n’y survivrait-elle pas ?">Choose “V<sub>S</sub> fixed” and lower f<sub>S</sub> to 10 Hz. What happens to the flux and to I<sub>S</sub>? Why would a real machine not survive this?</li><li data-fr="Revenez en U/f avec la charge à couple constant : diminuez f&lt;sub&gt;S&lt;/sub&gt; jusqu’à ce que la machine cale. Choisissez ensuite U/f + R&lt;sub&gt;S&lt;/sub&gt;·I&lt;sub&gt;S&lt;/sub&gt;. Qu’est-ce qui change, et pourquoi surtout à basse fréquence ?">Back to U/f with the constant-torque load: lower f<sub>S</sub> until the machine stalls. Then choose U/f + R<sub>S</sub>·I<sub>S</sub>. What changes, and why does it matter mostly at low f<sub>S</sub>?</li><li data-fr="Choisissez la charge de type ventilateur et refaites la question 3. La compensation est-elle encore nécessaire ? Pourquoi les variateurs de pompes et de ventilateurs s’en passent-ils souvent ?">Choose the fan load and redo question 3. Is the compensation still needed? Why do pump and fan drives often do without it?</li><li data-fr="Montez au-dessus de 50 Hz. Pourquoi V&lt;sub&gt;S&lt;/sub&gt; n’augmente-t-elle plus ? Lisez m&lt;sub&gt;a&lt;/sub&gt; vers 50 Hz : avec E = 560 V, quelle modulation l’onduleur doit-il utiliser ?">Go above 50 Hz. Why does V<sub>S</sub> stop rising? Read m<sub>a</sub> near 50 Hz: with E = 560 V, which modulation does the inverter need?</li></ol></div></aside>
+      <div class="uf-layout">
+        <section class="uf-plot" aria-labelledby="ufTorqueTitle">
+          <div class="panel-head"><span class="panel-title" id="ufTorqueTitle" data-fr="Couple en fonction de la vitesse">Torque versus speed</span><span class="panel-tag" data-fr="RÉGIME PERMANENT">STEADY STATE</span></div>
+          <div class="uf-scroll"><svg id="ufTorque" viewBox="0 0 780 426" role="img" aria-label="Torque–speed curve of the machine at the chosen frequency, curves at other frequencies, load curve and operating point" data-fr-aria-label="Caractéristique couple–vitesse de la machine à la fréquence choisie, caractéristiques à d’autres fréquences, caractéristique de la charge et point de fonctionnement"></svg></div>
+          <div class="pf-legend"><span><i class="uf-sw"></i><span data-fr="C&lt;sub&gt;m&lt;/sub&gt;(N) à f&lt;sub&gt;S&lt;/sub&gt;">C<sub>m</sub>(N) at f<sub>S</sub></span></span><span><i class="uf-sw family"></i><span data-fr="autres f&lt;sub&gt;S&lt;/sub&gt;">other f<sub>S</sub></span></span><span><i class="uf-sw load"></i><span data-fr="charge C&lt;sub&gt;R&lt;/sub&gt;(N)">load C<sub>R</sub>(N)</span></span><span><i class="uf-sw point"></i><span data-fr="point de fonctionnement">operating point</span></span></div>
+          <div class="states-message" id="ufMessage" aria-live="polite"></div>
+        </section>
+        <aside class="uf-side" aria-label="Settings and operating point" data-fr-aria-label="Réglages et point de fonctionnement">
+          <div class="lg-control uf-first"><label for="ufFreq" data-fr="Fréquence statorique &lt;span class=&quot;sym&quot;&gt;f&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;">Stator frequency <span class="sym">f<sub>S</sub></span></label><input id="ufFreq" type="range" min="2" max="75" step="0.5" value="50"><output id="ufFreqOut" for="ufFreq"></output></div>
+          <div class="uf-group"><span class="uf-group-label" id="ufLawLabel" data-fr="Tension imposée par l’onduleur">Voltage set by the inverter</span><div class="spectrum-mode" role="group" aria-labelledby="ufLawLabel"><button type="button" data-uf-law="fixed" aria-pressed="false" data-fr="V&lt;sub&gt;S&lt;/sub&gt; fixe">V<sub>S</sub> fixed</button><button type="button" data-uf-law="uf" aria-pressed="true">U/f</button><button type="button" data-uf-law="comp" aria-pressed="false">U/f + R<sub>S</sub>·I<sub>S</sub></button></div></div>
+          <div class="uf-group"><span class="uf-group-label" id="ufLoadLabel" data-fr="Charge">Load</span><div class="spectrum-mode" role="group" aria-labelledby="ufLoadLabel"><button type="button" data-uf-load="none" aria-pressed="false" data-fr="À vide">No load</button><button type="button" data-uf-load="constant" aria-pressed="true" data-fr="Couple constant">Constant torque</button><button type="button" data-uf-load="fan" aria-pressed="false" data-fr="Ventilateur ∝ N²">Fan ∝ N²</button></div></div>
+          <label class="states-check mv-load-check"><input type="checkbox" id="ufFamily" checked><span data-fr="&lt;strong&gt;Afficher les caractéristiques&lt;/strong&gt; pour f&lt;sub&gt;S&lt;/sub&gt; = 10, 20 … 70 Hz"><strong>Show the curves</strong> for f<sub>S</sub> = 10, 20 … 70 Hz</span></label>
+          <div class="lg-readout" id="ufReadout" aria-live="polite"></div>
+        </aside>
+      </div>
+      <div class="pf-bottom uf-bottom">
+        <section aria-labelledby="ufCircuitTitle">
+          <div class="panel-head"><span class="panel-title" id="ufCircuitTitle" data-fr="Schéma équivalent par phase">Per-phase equivalent circuit</span><span class="panel-tag" data-fr="FUITES RAMENÉES AU ROTOR">LEAKAGE ON THE ROTOR SIDE</span></div>
+          <div class="uf-scroll"><svg id="ufCircuit" viewBox="0 0 640 240" role="img" aria-label="Per-phase circuit: V_S, R_S, magnetising inductance L_S, then L_fR and R_R′/g, with the present values" data-fr-aria-label="Schéma par phase : V_S, R_S, inductance magnétisante L_S, puis L_fR et R_R′/g, avec les valeurs du moment"></svg></div>
+          <div class="pf-note" data-fr="Toutes les fuites sont ramenées au rotor : la branche magnétisante est l’inductance statorique L&lt;sub&gt;S&lt;/sub&gt; elle-même, et la tension à ses bornes vaut ω&lt;sub&gt;S&lt;/sub&gt;·Φ&lt;sub&gt;S&lt;/sub&gt;. Près de N&lt;sub&gt;s&lt;/sub&gt;, g est petit et R&lt;sub&gt;R&lt;/sub&gt;′/g grand : peu de courant rotorique, peu de couple.">All the leakage is brought to the rotor side, so the magnetising branch is the stator inductance L<sub>S</sub> itself, and the voltage across it is ω<sub>S</sub>·Φ<sub>S</sub>. Near N<sub>s</sub>, g is small and R<sub>R</sub>′/g is large: little rotor current, little torque.</div>
+        </section>
+        <section aria-labelledby="ufLawTitle">
+          <div class="panel-head"><span class="panel-title" id="ufLawTitle" data-fr="Loi &lt;span class=&quot;sym&quot;&gt;V&lt;sub&gt;S&lt;/sub&gt;(f&lt;sub&gt;S&lt;/sub&gt;)&lt;/span&gt; et limites de l’onduleur">Voltage law <span class="sym">V<sub>S</sub>(f<sub>S</sub>)</span> and inverter limits</span><span class="panel-tag">E = 560 V</span></div>
+          <svg id="ufLaw" viewBox="0 0 560 304" role="img" aria-label="Voltage applied by the inverter versus frequency, with the limits of sine PWM and of third-harmonic injection" data-fr-aria-label="Tension appliquée par l’onduleur en fonction de la fréquence, avec les limites de la MLI sinus et de l’injection d’harmonique 3"></svg>
+          <div class="pf-note" data-fr="m&lt;sub&gt;a&lt;/sub&gt; = 2√2·V&lt;sub&gt;S&lt;/sub&gt;/E. La MLI sinus s’arrête à m&lt;sub&gt;a&lt;/sub&gt; = 1, soit V&lt;sub&gt;S&lt;/sub&gt; = E/(2√2) ≈ 198 V. L’injection d’harmonique 3 va jusqu’à m&lt;sub&gt;a&lt;/sub&gt; = 2/√3 ≈ 1.15, soit V&lt;sub&gt;S&lt;/sub&gt; = E/√6 ≈ 229 V : juste assez pour la machine de 230 V.">m<sub>a</sub> = 2√2·V<sub>S</sub>/E. Sine PWM stops at m<sub>a</sub> = 1, that is V<sub>S</sub> = E/(2√2) ≈ 198 V. Third-harmonic injection goes up to m<sub>a</sub> = 2/√3 ≈ 1.15, that is V<sub>S</sub> = E/√6 ≈ 229 V: just enough for the 230 V machine.</div>
+        </section>
+      </div>
+      <details class="model-details"><summary data-fr="Détails du modèle">Model details</summary><div class="details-body" data-fr="Modèle par phase en régime permanent de la machine de la partie machines (F. Camus) : V&lt;sub&gt;Sn&lt;/sub&gt; = 230 V, f&lt;sub&gt;Sn&lt;/sub&gt; = 50 Hz, I&lt;sub&gt;Sn&lt;/sub&gt; = 10.5 A, N&lt;sub&gt;n&lt;/sub&gt; = 2770 tr/min, ρ = 1, R&lt;sub&gt;S&lt;/sub&gt; = 0.8 Ω, R&lt;sub&gt;R&lt;/sub&gt; = 0.5 Ω, L&lt;sub&gt;S&lt;/sub&gt; = 140 mH, L&lt;sub&gt;R&lt;/sub&gt; = 40 mH, M = 70 mH. Toutes les fuites sont ramenées au rotor : σ = 1 − M²/(L&lt;sub&gt;S&lt;/sub&gt;·L&lt;sub&gt;R&lt;/sub&gt;) = 0.125, L&lt;sub&gt;fR&lt;/sub&gt; = σL&lt;sub&gt;S&lt;/sub&gt;/(1 − σ) = 20 mH, R&lt;sub&gt;R&lt;/sub&gt;′ = (L&lt;sub&gt;S&lt;/sub&gt;/M)²·R&lt;sub&gt;R&lt;/sub&gt; = 2 Ω. La branche magnétisante est L&lt;sub&gt;S&lt;/sub&gt; elle-même, et la tension à ses bornes vaut ω&lt;sub&gt;S&lt;/sub&gt;·Φ&lt;sub&gt;S&lt;/sub&gt;. À 230 V, 50 Hz et 2770 tr/min, le modèle donne I&lt;sub&gt;S&lt;/sub&gt; = 10.7 A et C&lt;sub&gt;m&lt;/sub&gt; = 17.3 N·m ; ce couple sert de C&lt;sub&gt;mn&lt;/sub&gt;. La saturation du fer et les pertes fer et mécaniques ne sont pas modélisées : au-dessus du flux nominal, le vrai courant est encore plus grand qu’affiché. Charges : couple constant C&lt;sub&gt;R&lt;/sub&gt; = C&lt;sub&gt;mn&lt;/sub&gt; ; ventilateur C&lt;sub&gt;R&lt;/sub&gt; = C&lt;sub&gt;mn&lt;/sub&gt;·(N/N&lt;sub&gt;n&lt;/sub&gt;)². V&lt;sub&gt;S&lt;/sub&gt; fixe : V&lt;sub&gt;S&lt;/sub&gt; = E/√6 à toutes les fréquences. U/f : V&lt;sub&gt;S&lt;/sub&gt; = 230 V × f&lt;sub&gt;S&lt;/sub&gt;/50 Hz. U/f + R&lt;sub&gt;S&lt;/sub&gt;·I&lt;sub&gt;S&lt;/sub&gt; : l’onduleur ajoute la chute résistive statorique pour que le flux statorique garde sa valeur du point nominal (compensation idéale, comme si R&lt;sub&gt;S&lt;/sub&gt;·I&lt;sub&gt;S&lt;/sub&gt; était mesurée). Limite de tension dans tous les cas : E = 560 V avec injection d’harmonique 3 donne au plus V&lt;sub&gt;S&lt;/sub&gt; = E/√6 ≈ 229 V, avec m&lt;sub&gt;a&lt;/sub&gt; = 2√2·V&lt;sub&gt;S&lt;/sub&gt;/E.">Steady-state per-phase model of the machine of the machines part (F. Camus): V<sub>Sn</sub> = 230 V, f<sub>Sn</sub> = 50 Hz, I<sub>Sn</sub> = 10.5 A, N<sub>n</sub> = 2770 rpm, ρ = 1, R<sub>S</sub> = 0.8 Ω, R<sub>R</sub> = 0.5 Ω, L<sub>S</sub> = 140 mH, L<sub>R</sub> = 40 mH, M = 70 mH. All the leakage is brought to the rotor side: σ = 1 − M²/(L<sub>S</sub>·L<sub>R</sub>) = 0.125, L<sub>fR</sub> = σL<sub>S</sub>/(1 − σ) = 20 mH, R<sub>R</sub>′ = (L<sub>S</sub>/M)²·R<sub>R</sub> = 2 Ω. The magnetising branch is L<sub>S</sub> itself, and the voltage across it is ω<sub>S</sub>·Φ<sub>S</sub>. At 230 V, 50 Hz and 2770 rpm the model gives I<sub>S</sub> = 10.7 A and C<sub>m</sub> = 17.3 N·m; this torque is used as C<sub>mn</sub>. Iron saturation and iron and mechanical losses are not modelled: above the nominal flux, the real current is even higher than shown. Loads: constant torque C<sub>R</sub> = C<sub>mn</sub>; fan C<sub>R</sub> = C<sub>mn</sub>·(N/N<sub>n</sub>)². V<sub>S</sub> fixed: V<sub>S</sub> = E/√6 at every frequency. U/f: V<sub>S</sub> = 230 V × f<sub>S</sub>/50 Hz. U/f + R<sub>S</sub>·I<sub>S</sub>: the inverter adds the stator resistive drop so that the stator flux keeps its value at the nominal point (ideal compensation, as if R<sub>S</sub>·I<sub>S</sub> were measured). Voltage limit in every case: E = 560 V with third-harmonic injection gives at most V<sub>S</sub> = E/√6 ≈ 229 V, with m<sub>a</sub> = 2√2·V<sub>S</sub>/E.</div></details>
+    </section>
+    <section class="sz-lesson" id="sizingLesson" role="tabpanel" aria-labelledby="tab-sizing" hidden>
+      <div class="panel-head"><span class="panel-title" data-fr="Dimensionnement de l’onduleur / quel calibre dépend de quoi ?">Inverter sizing / which rating depends on what?</span><span class="panel-tag" data-fr="SANS VALEURS, EXPRÈS · BARRES À L’ÉCHELLE">NO VALUES ON PURPOSE · BARS TO SCALE</span></div>
+      <div class="transform-intro" data-fr="La plaque signalétique de la machine donne sa puissance nominale P&lt;sub&gt;n&lt;/sub&gt;, sa tension simple V&lt;sub&gt;Sn&lt;/sub&gt;, son facteur de puissance cos φ&lt;sub&gt;n&lt;/sub&gt; et son rendement η&lt;sub&gt;n&lt;/sub&gt; ; l’onduleur ajoute son bus continu E. Déplacez un curseur à la fois et regardez les barres : courant de phase, calibres des interrupteurs, courant du bus continu et rapport d’amplitude m&lt;sub&gt;a&lt;/sub&gt; nécessaire à f&lt;sub&gt;Sn&lt;/sub&gt;. Aucune valeur n’est affichée, exprès : les calculs sont pour le TD.">The machine’s nameplate gives its rated power P<sub>n</sub>, phase voltage V<sub>Sn</sub>, power factor cos φ<sub>n</sub> and efficiency η<sub>n</sub>; the inverter adds its DC bus E. Move one slider at a time and watch the bars: phase current, switch ratings, DC bus current and the amplitude ratio m<sub>a</sub> needed at f<sub>Sn</sub>. No value is shown on purpose: the numbers are for the TD.</div>
+      <aside class="learn-box" aria-label="Goal and exercise" data-fr-aria-label="Objectif et exercice"><div class="learn-key"><div class="learn-title" data-fr="Objectif">Goal</div><p data-fr="Chaque calibre dépend de certaines valeurs de la plaque, pas de toutes. Trouvez lesquelles, et dans quelle proportion : quand une entrée double, la barre double-t-elle, est-elle divisée par deux, ou ne bouge-t-elle pas ? Les trois barres de courant ont la même échelle : vous pouvez aussi les comparer entre elles. Écrivez ensuite vous-même les relations et utilisez-les en TD.">Each rating depends on some of the nameplate values, not all of them. Find which, and in which proportion: when an input doubles, does a bar double, halve, or stay put? The three current bars share the same scale, so you can also compare them with each other. Then write the relations yourself and use them in the TD.</p></div><div class="learn-try"><div class="learn-title" data-fr="Exercice">Exercise</div><ol><li data-fr="Amenez P&lt;sub&gt;n&lt;/sub&gt; au double de son repère. Quelles barres doublent ? Lesquelles ne bougent pas ?">Drag P<sub>n</sub> to twice its reference mark. Which bars double? Which do not move?</li><li data-fr="Diminuez cos φ&lt;sub&gt;n&lt;/sub&gt;. Pourquoi le courant de phase augmente-t-il alors que le courant du bus continu ne bouge pas ?">Lower cos φ<sub>n</sub>. Why does the phase current grow while the DC bus current does not move?</li><li data-fr="Quelles barres dépendent de η&lt;sub&gt;n&lt;/sub&gt; ? Expliquez pourquoi.">Which bars depend on η<sub>n</sub>? Explain why.</li><li data-fr="Deux barres de courant gardent toujours le même rapport, quels que soient les curseurs. Lesquelles, et pourquoi ?">Two current bars always keep the same ratio, whatever the sliders. Which ones, and why?</li><li data-fr="Augmentez E. Que deviennent le calibre en tension, le courant du bus continu et m&lt;sub&gt;a&lt;/sub&gt; ? Un bus plus élevé est-il toujours meilleur ?">Raise E. What happens to the switch voltage rating, to the DC bus current and to m<sub>a</sub>? Is a higher bus always better?</li><li data-fr="Gardez E et prenez une machine de tension nominale plus élevée. Dans quelle zone tombe m&lt;sub&gt;a&lt;/sub&gt;, et que changeriez-vous ?">Keep E and take a machine with a higher rated voltage. In which zone does m<sub>a</sub> end up, and what would you change?</li></ol></div></aside>
+      <div class="sz-layout">
+        <aside class="sz-controls" aria-label="Nameplate and DC bus" data-fr-aria-label="Plaque signalétique et bus continu">
+          <div class="panel-title sz-controls-title" data-fr="Plaque signalétique et bus continu">Nameplate and DC bus</div>
+          <div class="sz-slider"><label for="szP" data-fr="Puissance nominale &lt;span class=&quot;sym&quot;&gt;P&lt;sub&gt;n&lt;/sub&gt;&lt;/span&gt;">Rated power <span class="sym">P<sub>n</sub></span></label><div class="sz-range"><input id="szP" type="range" min="0" max="15000" step="50"><span class="sz-mark" aria-hidden="true"></span></div><div class="sz-ends" aria-hidden="true"><span>−</span><span>+</span></div></div>
+          <div class="sz-slider"><label for="szV" data-fr="Tension simple nominale &lt;span class=&quot;sym&quot;&gt;V&lt;sub&gt;Sn&lt;/sub&gt;&lt;/span&gt;">Rated phase voltage <span class="sym">V<sub>Sn</sub></span></label><div class="sz-range"><input id="szV" type="range" min="0" max="460" step="1"><span class="sz-mark" aria-hidden="true"></span></div><div class="sz-ends" aria-hidden="true"><span>−</span><span>+</span></div></div>
+          <div class="sz-slider"><label for="szCos" data-fr="Facteur de puissance &lt;span class=&quot;sym&quot;&gt;cos φ&lt;sub&gt;n&lt;/sub&gt;&lt;/span&gt;">Power factor <span class="sym">cos φ<sub>n</sub></span></label><div class="sz-range"><input id="szCos" type="range" min="0" max="1" step="0.01"><span class="sz-mark" aria-hidden="true"></span></div><div class="sz-ends" aria-hidden="true"><span>−</span><span>+</span></div></div>
+          <div class="sz-slider"><label for="szEta" data-fr="Rendement &lt;span class=&quot;sym&quot;&gt;η&lt;sub&gt;n&lt;/sub&gt;&lt;/span&gt;">Efficiency <span class="sym">η<sub>n</sub></span></label><div class="sz-range"><input id="szEta" type="range" min="0" max="1" step="0.01"><span class="sz-mark" aria-hidden="true"></span></div><div class="sz-ends" aria-hidden="true"><span>−</span><span>+</span></div></div>
+          <div class="sz-slider"><label for="szE" data-fr="Tension du bus continu &lt;span class=&quot;sym&quot;&gt;E&lt;/span&gt;">DC bus voltage <span class="sym">E</span></label><div class="sz-range"><input id="szE" type="range" min="0" max="1120" step="5"><span class="sz-mark" aria-hidden="true"></span></div><div class="sz-ends" aria-hidden="true"><span>−</span><span>+</span></div></div>
+          <div class="sz-actions"><button class="game-action secondary" id="szReset" type="button" data-fr="Revenir à la machine du TP">Back to the TP machine</button><button class="game-action secondary" id="szKeep" type="button" data-fr="Garder comme référence">Keep as reference</button></div>
+        </aside>
+        <section class="sz-bars" id="szBars" aria-label="Ratings" data-fr-aria-label="Calibres"></section>
+      </div>
+      <div class="sz-legend" data-fr="Repère en pointillés : référence · ▶ : hors échelle · position des curseurs proportionnelle à la valeur">Dashed mark: reference · ▶: beyond the scale · slider position proportional to the value</div>
+      <details class="model-details"><summary data-fr="Détails du modèle">Model details</summary><div class="details-body" data-fr="Barres à l’échelle, sans valeurs. Les trois barres de courant ont la même échelle, la barre de tension a la sienne, et la barre de m&lt;sub&gt;a&lt;/sub&gt; montre les trois zones de S3 : MLI sinus, injection d’harmonique 3, surmodulation. La position des curseurs est proportionnelle à la valeur, depuis zéro à gauche. Repères en pointillés : la référence, d’abord la machine du TP ; « Garder comme référence » les déplace sur les réglages du moment. Point nominal en régime permanent, pertes de l’onduleur négligées, calibres sans marge de sécurité (en pratique, on prend une marge en tension et on dimensionne pour le courant crête en surcharge).">Bars to scale, without values. The three current bars share one scale, the voltage bar has its own, and the m<sub>a</sub> bar shows the three zones of S3: sine PWM, third-harmonic injection, overmodulation. Slider positions are proportional to the values, from zero on the left. Dashed marks: the reference, at first the machine of the TP; “Keep as reference” moves them to the present settings. Rated point in steady state, inverter losses neglected, ratings without safety margin (in practice, switches get a voltage margin and are sized for the peak current at overload).</div></details>
     </section>
     <section class="pf-lesson" id="powerFlowLesson" role="tabpanel" aria-labelledby="tab-powerflow" hidden>
       <div class="panel-head"><span class="panel-title" data-fr="Pont triphasé raccordé au réseau / flux de puissance par déphasage">Grid-connected three-phase bridge / power flow by phase shift</span><span class="panel-tag" data-fr="MODÈLE PAR PHASE · FONDAMENTAL · BOUCLE OUVERTE">PER-PHASE MODEL · FUNDAMENTAL ONLY · OPEN LOOP</span></div>
@@ -1418,7 +1655,7 @@
         <div class="grid-result-note" id="gridResultNote" data-fr="L’axe des temps est en temps réel du réseau : la manche a joué cette période de 20 ms 1000× plus lentement. Modèle RL série monophasé avec interrupteurs idéaux, seuil de déclenchement en courant à ±15 A.">Time axis is real grid time: the round played this 20 ms cycle 1000× slower. Single-phase series RL model with ideal bridge switches; current trip limit ±15 A.</div>
       </section>
     </div>
-    <footer class="foot"><span data-fr="&lt;strong&gt;Modèles :&lt;/strong&gt; interrupteurs idéaux · onduleur triphasé deux niveaux (S1, S2, S3, SVM) · pont triphasé sur le réseau, modèle par phase (TP) · pont complet monophasé sur le réseau (pour aller plus loin)"><strong>Models:</strong> ideal switches · two-level three-phase inverter (S1, S2, S3, SVM) · three-phase bridge on the grid, per-phase model (TP) · single-phase full bridge on the grid (going further)</span><span data-fr="Normalisation de Clarke : conservation de l’amplitude (2/3)">Clarke scaling: amplitude-invariant (2/3)</span></footer>
+    <footer class="foot"><span data-fr="&lt;strong&gt;Modèles :&lt;/strong&gt; interrupteurs idéaux · onduleur triphasé deux niveaux (S1, S2, S3, SVM) · machine asynchrone, modèle par phase (S4) · pont triphasé sur le réseau, modèle par phase (TP) · pont complet monophasé sur le réseau (pour aller plus loin)"><strong>Models:</strong> ideal switches · two-level three-phase inverter (S1, S2, S3, SVM) · induction machine, per-phase model (S4) · three-phase bridge on the grid, per-phase model (TP) · single-phase full bridge on the grid (going further)</span><span data-fr="Normalisation de Clarke : conservation de l’amplitude (2/3)">Clarke scaling: amplitude-invariant (2/3)</span></footer>
   </main>
 <script>
   (function () {
@@ -2600,12 +2837,82 @@
     }
   }
 
-  // Spectrum tool, shared by S2 (six-step) and S3 (sine PWM). SVM is kept as a comparison.
+  // ---------- S4 · induction machine of the machines part (F. Camus), shared by the S4 tools ----------
+  // Coupled-coil parameters per phase: V_Sn = 230 V, f_Sn = 50 Hz, I_Sn = 10.5 A, N_n = 2770 rpm, ρ = 1 pole pair.
+  // Per-phase model with all the leakage on the rotor side: R_S, then the stator inductance L_S as the
+  // magnetising branch (the voltage across it is ω_S·Φ_S), then L_fR = σL_S/(1 − σ) and R_R′/g, R_R′ = (L_S/M)²·R_R.
+  // Same machine as the coupled-coil model: σ = 0.125, L_fR = 20 mH, R_R′ = 2 Ω, and L_S ∥ L_fR = σL_S = 17.5 mH.
+  const im = { Rs: .8, Rr: .5, Ls: .14, Lr: .04, M: .07, rho: 1, Vn: 230, fn: 50, In: 10.5, Nn: 2770, E: 560 };
+  im.sigma = 1 - im.M * im.M / (im.Ls * im.Lr);
+  im.Lf = im.sigma * im.Ls / (1 - im.sigma);
+  im.Rr2 = (im.Ls / im.M) ** 2 * im.Rr;
+  im.Vmax = im.E / Math.sqrt(6);   // largest V_S with third-harmonic injection: m_a = 2/√3, V_S = m_a·E/(2√2) = E/√6
+  const cplx = (re, imag = 0) => ({ re, im: imag });
+  const cAdd = (a, b) => cplx(a.re + b.re, a.im + b.im);
+  const cMul = (a, b) => cplx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+  const cDiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return cplx((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); };
+  const cScale = (a, k) => cplx(a.re * k, a.im * k);
+  const cAbs = a => Math.hypot(a.re, a.im);
+  // Admittances of the magnetising branch (L_S) and of the rotor branch (L_fR in series with R_R′/g).
+  // Written with g in the numerator so that g = 0 (synchronous speed) gives no rotor current, without dividing by 0.
+  function imAdmittances(omega, slip) {
+    return { ym: cplx(0, -1 / (omega * im.Ls)), yr: cDiv(cplx(slip), cplx(im.Rr2, slip * omega * im.Lf)) };
+  }
+  // Impedance per phase at angular frequency ω for a positive (+1) or negative (−1) sequence, speed N in rpm.
+  // The slip is seen from the rotating field of that sequence: g = 1 − ρΩ/(±ω).
+  function imImpedance(omega, sequence, speed) {
+    const slip = 1 - im.rho * speed * Math.PI / 30 / (sequence * omega);
+    const { ym, yr } = imAdmittances(omega, slip);
+    return cAdd(cplx(im.Rs), cDiv(cplx(1), cAdd(ym, yr)));
+  }
+  // Steady state at stator frequency f (Hz) and speed N (rpm). Either V_S is given (phase reference), or the
+  // magnetising voltage V_m (ideal R_S·I_S compensation, V_S = V_m + R_S·I_S). V_S is then limited to vLimit.
+  function imPoint(f, speed, { vs = null, vm = null, vLimit = Infinity } = {}) {
+    const omega = 2 * Math.PI * f;
+    const slip = (omega - im.rho * speed * Math.PI / 30) / omega;
+    const { ym, yr } = imAdmittances(omega, slip);
+    const y = cAdd(ym, yr);
+    let Vm, Is, Vs;
+    if (vm !== null) {
+      Vm = cplx(vm);
+      Is = cMul(Vm, y);
+      Vs = cAdd(Vm, cScale(Is, im.Rs));
+    } else {
+      Vs = cplx(vs);
+      Is = cDiv(Vs, cAdd(cplx(im.Rs), cDiv(cplx(1), y)));
+      Vm = cAdd(Vs, cScale(Is, -im.Rs));
+    }
+    const vsAbs = cAbs(Vs);
+    if (vsAbs > vLimit) {
+      const k = vLimit / vsAbs;
+      [Vm, Is, Vs] = [cScale(Vm, k), cScale(Is, k), cScale(Vs, k)];
+    }
+    const vmAbs = cAbs(Vm);
+    // Torque from the air-gap power: C_m = 3ρ·|I_R′|²·(R_R′/g)/ω_S, written without dividing by g.
+    const torque = 3 * im.rho * vmAbs * vmAbs * slip * im.Rr2 / (omega * (im.Rr2 ** 2 + (slip * omega * im.Lf) ** 2));
+    return { f, speed, slip, omega, Vs: cAbs(Vs), Is: cAbs(Is), Vm: vmAbs, Imu: vmAbs / (omega * im.Ls), Ir: vmAbs * cAbs(yr), torque, flux: vmAbs / omega, cosPhi: Math.cos(Math.atan2(Vs.im, Vs.re) - Math.atan2(Is.im, Is.re)) };
+  }
+  // Nominal point of the model: 230 V, 50 Hz, 2770 rpm. It gives I_S = 10.7 A and C_m = 17.3 N·m
+  // (Camus: 10.5 A and 17.5 N·m). Its torque is used as C_mn, its flux as Φ_Sn.
+  const imNominal = imPoint(im.fn, im.Nn, { vs: im.Vn });
+
+  // Spectrum tool, shared by S2 (six-step), S3 (sine PWM) and S4 (on the induction machine). SVM is kept as a comparison.
   // All three strategies use the amplitude ratio m_a: phase fundamental peak = m_a·E/2.
   const spectrumRatioInput = document.querySelector("#spectrumRatio");
   const svmAmplitudeLimit = 2 / Math.sqrt(3);
   let spectrumModulationKind = "sixstep";
   let spectrumContext = null;
+  let spectrumLoad = "rl";   // "rl" in S2 and S3, "machine" in S4
+  let spectrumRange = "auto"; // frequency axis: "auto" or its upper limit in Hz
+  // The frequency axis is linear and starts at 0 Hz, so the 50 Hz line stands clear of the vertical axis.
+  // "Auto": 1 kHz in six-step (ranks up to 19), otherwise the smallest range that shows the first three switching bands.
+  function spectrumDisplayMax(spectrum) {
+    if (spectrumRange !== "auto") return Number(spectrumRange);
+    if (!spectrum.carrierPeriods) return 1000;
+    const wanted = 3.3 * spectrum.carrierPeriods * spectrum.binHz;
+    return [1000, 2500, 5000, 10000, 25000].find(value => value >= wanted) || 25000;
+  }
+  const spectrumSpeedInput = document.querySelector("#spectrumSpeed");
 
   function calculateSpectrum() {
     const sampleCount = 32768;
@@ -2619,6 +2926,8 @@
     const resistance = Number(loadResistanceInput.value);
     const inductance = Number(loadInductanceInput.value) / 1000;
     const svmModulation = Math.min(amplitudeRatio, svmAmplitudeLimit) * Math.sqrt(3) / 2;
+    const machineLoad = spectrumLoad === "machine";
+    const phaseB = machineLoad ? new Float64Array(sampleCount) : null, phaseC = machineLoad ? new Float64Array(sampleCount) : null;
     const voltageReal = new Float64Array(sampleCount);
     const voltageImaginary = new Float64Array(sampleCount);
     const currentReal = new Float64Array(sampleCount);
@@ -2632,30 +2941,66 @@
       if (kind === "sixstep") {
         // Each leg high while its own phase angle is within ±90°.
         switches = [0, 1, 2].map(leg => Math.cos(theta - leg * 2 * Math.PI / 3) > 0 ? 1 : 0);
-      } else if (kind === "spwm") {
+      } else if (kind === "spwm" || kind === "spwm3") {
         // Natural sampling: one triangular carrier (+1 at θ = 0) shared by the three legs.
+        // Third-harmonic injection adds −(m_a/6)·cos 3θ to the three references. It is the same for all three
+        // (zero sequence), so it cancels in the phase voltages, and the peak of the references drops to (√3/2)·m_a.
         const carrierPosition = (cyclePosition * ratio) % 1;
         const carrier = 4 * Math.abs(carrierPosition - .5) - 1;
-        switches = [0, 1, 2].map(leg => amplitudeRatio * Math.cos(theta - leg * 2 * Math.PI / 3) > carrier ? 1 : 0);
+        const injection = kind === "spwm3" ? -amplitudeRatio / 6 * Math.cos(3 * theta) : 0;
+        switches = [0, 1, 2].map(leg => amplitudeRatio * Math.cos(theta - leg * 2 * Math.PI / 3) + injection > carrier ? 1 : 0);
       } else {
         switches = [...svmStateAt(cyclePosition, ratio, svmModulation, 0)].map(Number);
       }
       const neutralSwitch = (switches[0] + switches[1] + switches[2]) / 3;
       voltageReal[index] = bus * (switches[0] - neutralSwitch);
-    }
-
-    let zeroStartCurrentEnd = 0;
-    for (let index = 0; index < sampleCount; index++) zeroStartCurrentEnd = zeroStartCurrentEnd * decay + voltageReal[index] * inputFactor;
-    let current = zeroStartCurrentEnd / (1 - Math.pow(decay, sampleCount));
-    for (let index = 0; index < sampleCount; index++) {
-      current = current * decay + voltageReal[index] * inputFactor;
-      currentReal[index] = current;
+      if (machineLoad) {
+        phaseB[index] = bus * (switches[1] - neutralSwitch);
+        phaseC[index] = bus * (switches[2] - neutralSwitch);
+      }
     }
 
     const voltageTime = Float32Array.from(voltageReal);
-    const currentTime = Float32Array.from(currentReal);
-    fft(voltageReal, voltageImaginary);
-    fft(currentReal, currentImaginary);
+    let currentTime, rlApprox = null;
+    const speed = Number(spectrumSpeedInput.value);
+    if (machineLoad) {
+      // Induction machine: current computed harmonic by harmonic. Each harmonic of the three phase voltages is split
+      // into a positive and a negative sequence, which see different slips (the 5th turns backwards, the 7th forwards).
+      const bImaginary = new Float64Array(sampleCount), cImaginary = new Float64Array(sampleCount);
+      fft(voltageReal, voltageImaginary);
+      fft(phaseB, bImaginary);
+      fft(phaseC, cImaginary);
+      const a = cplx(-.5, Math.sqrt(3) / 2), a2 = cplx(-.5, -Math.sqrt(3) / 2);
+      rlApprox = new Float64Array(sampleCount / 2 + 1);
+      for (let bin = 1; bin < sampleCount / 2; bin++) {
+        const omega = 2 * Math.PI * fundamentalHz * bin;
+        const va = cplx(voltageReal[bin], voltageImaginary[bin]), vb = cplx(phaseB[bin], bImaginary[bin]), vc = cplx(phaseC[bin], cImaginary[bin]);
+        const positive = cScale(cAdd(va, cAdd(cMul(a, vb), cMul(a2, vc))), 1 / 3);
+        const negative = cScale(cAdd(va, cAdd(cMul(a2, vb), cMul(a, vc))), 1 / 3);
+        const current = cAdd(cDiv(positive, imImpedance(omega, 1, speed)), cDiv(negative, imImpedance(omega, -1, speed)));
+        currentReal[bin] = current.re;
+        currentImaginary[bin] = current.im;
+        currentReal[sampleCount - bin] = current.re;
+        currentImaginary[sampleCount - bin] = -current.im;
+        // Same voltage on the RL model of the harmonics, R_S + jω·σL_S (RMS, for the circles on the plot).
+        rlApprox[bin] = cAbs(va) / Math.hypot(im.Rs, omega * im.sigma * im.Ls) * Math.SQRT2 / sampleCount;
+      }
+      // Back to the time domain: x = conj(FFT(conj(X))) / N.
+      const timeReal = Float64Array.from(currentReal), timeImaginary = currentImaginary.map(value => -value);
+      fft(timeReal, timeImaginary);
+      currentTime = Float32Array.from(timeReal, value => value / sampleCount);
+    } else {
+      let zeroStartCurrentEnd = 0;
+      for (let index = 0; index < sampleCount; index++) zeroStartCurrentEnd = zeroStartCurrentEnd * decay + voltageReal[index] * inputFactor;
+      let current = zeroStartCurrentEnd / (1 - Math.pow(decay, sampleCount));
+      for (let index = 0; index < sampleCount; index++) {
+        current = current * decay + voltageReal[index] * inputFactor;
+        currentReal[index] = current;
+      }
+      currentTime = Float32Array.from(currentReal);
+      fft(voltageReal, voltageImaginary);
+      fft(currentReal, currentImaginary);
+    }
     const voltageSpectrum = new Float64Array(sampleCount / 2 + 1);
     const currentSpectrum = new Float64Array(sampleCount / 2 + 1);
     for (let bin = 0; bin < voltageSpectrum.length; bin++) {
@@ -2663,7 +3008,7 @@
       voltageSpectrum[bin] = Math.hypot(voltageReal[bin], voltageImaginary[bin]) * scale;
       currentSpectrum[bin] = Math.hypot(currentReal[bin], currentImaginary[bin]) * scale;
     }
-    return { voltageSpectrum, currentSpectrum, voltageTime, currentTime, kind, carrierPeriods: kind === "sixstep" ? null : ratio, binHz: fundamentalHz, sampleRate: samplesPerSecond, resistance, inductance, amplitudeRatio, bus };
+    return { voltageSpectrum, currentSpectrum, voltageTime, currentTime, kind, carrierPeriods: kind === "sixstep" ? null : ratio, binHz: fundamentalHz, sampleRate: samplesPerSecond, resistance, inductance, amplitudeRatio, bus, machine: machineLoad, speed, rlApprox };
   }
 
   function drawTimeDomain(spectrum) {
@@ -2720,11 +3065,13 @@
     const width = 900, height = 390, left = 64, right = 878, top = 24, bottom = 332;
     const plotWidth = right - left, plotHeight = bottom - top;
     const maxFrequency = 25000;
+    const displayMax = spectrumDisplayMax(spectrum);
+    document.querySelectorAll("[data-spectrum-range]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.spectrumRange === spectrumRange)));
     const data = spectrumMode === "voltage" ? spectrum.voltageSpectrum : spectrum.currentSpectrum;
     const unit = spectrumMode === "voltage" ? "V RMS" : "A RMS";
     const color = spectrumMode === "voltage" ? "#e36a42" : "#2874a5";
     let peakAmplitude = 0;
-    for (let bin = 1; bin < data.length && bin * spectrum.binHz <= maxFrequency; bin++) {
+    for (let bin = 1; bin < data.length && bin * spectrum.binHz <= displayMax; bin++) {
       peakAmplitude = Math.max(peakAmplitude, data[bin]);
     }
     const rawStep = Math.max(peakAmplitude, 1e-6) / 5;
@@ -2733,33 +3080,43 @@
     const niceStep = normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 2.5 ? 2.5 : normalizedStep <= 5 ? 5 : 10;
     const amplitudeStep = niceStep * stepScale;
     const amplitudeMax = Math.max(amplitudeStep, Math.ceil(peakAmplitude / amplitudeStep) * amplitudeStep);
-    const xForFrequency = frequency => left + Math.log(frequency / spectrum.binHz) / Math.log(maxFrequency / spectrum.binHz) * plotWidth;
+    const xForFrequency = frequency => left + frequency / displayMax * plotWidth;
     const yForAmplitude = amplitude => bottom - clamp(amplitude / amplitudeMax, 0, 1) * plotHeight;
     svg.replaceChildren();
     for (let amplitude = 0; amplitude <= amplitudeMax + amplitudeStep * 1e-6; amplitude += amplitudeStep) {
       const y = yForAmplitude(amplitude);
       svg.append(makeSvg("line", { x1: left, y1: y, x2: right, y2: y, stroke: "#dce4df", "stroke-width": "1" }));
-      svg.append(makeSvg("text", { x: left - 8, y: y + 3, "text-anchor": "end", fill: "#65736d", "font-size": "9" }, fixed(amplitude, amplitudeStep < 1 ? 1 : 0)));
+      svg.append(makeSvg("text", { x: left - 8, y: y + 3, "text-anchor": "end", fill: "#65736d", "font-size": "9" }, fixed(amplitude, Math.max(0, -Math.floor(Math.log10(amplitudeStep)) + (niceStep === 2.5 ? 1 : 0)))));
     }
-    const frequencyTicks = [50, 100, 500, 1000, 2000, 5000, 10000, 20000, 25000];
+    const frequencyTicks = Array.from({ length: 11 }, (_, index) => index * displayMax / 10);
     frequencyTicks.forEach(frequency => {
       const x = xForFrequency(frequency);
       svg.append(makeSvg("line", { x1: x, y1: top, x2: x, y2: bottom, stroke: "#e6ece8", "stroke-width": "1" }));
       svg.append(makeSvg("text", { x, y: bottom + 17, "text-anchor": "middle", fill: "#65736d", "font-size": "8" }, frequency >= 1000 ? `${frequency / 1000}k` : String(frequency)));
     });
-    const carrierMarks = (spectrum.carrierPeriods ? [1, 2, 3] : []).map(harmonic => spectrum.carrierPeriods * fundamentalHzForSpectrum() * harmonic).filter(frequency => frequency <= maxFrequency);
+    const carrierMarks = (spectrum.carrierPeriods ? [1, 2, 3] : []).map(harmonic => spectrum.carrierPeriods * fundamentalHzForSpectrum() * harmonic).filter(frequency => frequency <= displayMax);
     carrierMarks.forEach((frequency, index) => {
       const x = xForFrequency(frequency);
       svg.append(makeSvg("line", { x1: x, y1: top, x2: x, y2: bottom, stroke: index === 0 ? "#14836b" : "#8ab5a8", "stroke-width": index === 0 ? "1.5" : "1", "stroke-dasharray": "4 4" }));
       svg.append(makeSvg("text", { x: x + 3, y: top + 11 + index * 12, fill: "#14836b", "font-size": "8" }, `${index + 1}fs`));
     });
     let spectrumPath = "";
-    for (let bin = 1; bin < data.length && bin * spectrum.binHz <= maxFrequency; bin++) {
+    const lineWidth = clamp(plotWidth * spectrum.binHz / displayMax * .3, 1, 4);   // thicker lines when they are far apart
+    for (let bin = 1; bin < data.length && bin * spectrum.binHz <= displayMax; bin++) {
       const x = xForFrequency(bin * spectrum.binHz);
       const y = yForAmplitude(data[bin]);
       spectrumPath += `M ${x.toFixed(2)} ${bottom} V ${y.toFixed(2)} `;
     }
-    svg.append(makeSvg("path", { d: spectrumPath, fill: "none", stroke: color, "stroke-width": "1", opacity: ".78" }));
+    svg.append(makeSvg("path", { d: spectrumPath, fill: "none", stroke: color, "stroke-width": lineWidth.toFixed(1), opacity: ".78" }));
+    // S4: circles = current that the RL model of the harmonics, R_S + jω·σL_S, would draw from the same voltage.
+    const showRl = spectrum.machine && spectrumMode === "current";
+    document.querySelector("#spectrumRlKey").hidden = !showRl;
+    if (showRl) {
+      for (let bin = 2; bin < spectrum.rlApprox.length && bin * spectrum.binHz <= displayMax; bin++) {
+        if (spectrum.rlApprox[bin] < amplitudeMax * .01) continue;
+        svg.append(makeSvg("circle", { cx: xForFrequency(bin * spectrum.binHz).toFixed(1), cy: yForAmplitude(spectrum.rlApprox[bin]).toFixed(1), r: "3.4", fill: "none", stroke: "#17231f", "stroke-width": "1.1" }));
+      }
+    }
     const fundamental = data[1];
     const fundamentalY = yForAmplitude(fundamental);
     const fundamentalX = xForFrequency(50);
@@ -2767,14 +3124,16 @@
     svg.append(makeSvg("text", { x: fundamentalX + 8, y: fundamentalY - 8, fill: color, "font-size": "9", "font-weight": "700" }, "50 Hz"));
     svg.append(makeSvg("line", { x1: left, y1: bottom, x2: right, y2: bottom, stroke: "#17231f", "stroke-width": "1.2" }));
     svg.append(makeSvg("line", { x1: left, y1: top, x2: left, y2: bottom, stroke: "#17231f", "stroke-width": "1.2" }));
-    svg.append(makeSvg("text", { x: (left + right) / 2, y: height - 8, "text-anchor": "middle", fill: "#17231f", "font-size": "10" }, L("Frequency / Hz · logarithmic scale", "Fréquence / Hz · échelle logarithmique")));
+    svg.append(makeSvg("text", { x: (left + right) / 2, y: height - 8, "text-anchor": "middle", fill: "#17231f", "font-size": "10" }, L("Frequency / Hz", "Fréquence / Hz")));
     svg.append(makeSvg("text", { x: "14", y: (top + bottom) / 2, transform: `rotate(-90 14 ${(top + bottom) / 2})`, "text-anchor": "middle", fill: "#17231f", "font-size": "10" }, unit));
     document.querySelector("#spectrumSignalTitle").textContent = spectrumMode === "voltage" ? L("Phase voltage", "Tension de phase") : L("Load current", "Courant de charge");
-    document.querySelector("#spectrumSignalNote").textContent = spectrumMode === "voltage"
+    document.querySelector("#spectrumSignalNote").innerHTML = spectrumMode === "voltage"
       ? (spectrum.kind === "sixstep"
         ? L("Phase-to-neutral voltage of the six-step inverter: the 50 Hz fundamental and the ranks 6k ± 1. The list gives each rank as a percentage of the fundamental.", "Tension simple de l’onduleur six pas : le fondamental à 50 Hz et les rangs 6k ± 1. La liste donne chaque rang en pourcentage du fondamental.")
         : L("Phase-to-neutral inverter voltage. The 50 Hz fundamental and the switching bands around multiples of fs are marked.", "Tension simple de l’onduleur. Le fondamental à 50 Hz et les bandes de découpage autour des multiples de fs sont repérés."))
-      : L("Current through the series RL load. The inductance attenuates the harmonics more and more as their frequency rises, while passing the 50 Hz component.", "Courant dans la charge RL série. L’inductance atténue de plus en plus les harmoniques quand leur fréquence augmente, tout en laissant passer la composante à 50 Hz.");
+      : spectrum.machine
+        ? LF(`Phase current of the induction machine at ${lgNum(spectrum.speed)} rpm. The circles show the current of the RL model R<sub>S</sub> + jnω·σL<sub>S</sub> under the same voltage: the harmonics match, the fundamental does not.`, `Courant de phase de la machine asynchrone à ${lgNum(spectrum.speed)} tr/min. Les cercles donnent le courant du modèle RL R<sub>S</sub> + jnω·σL<sub>S</sub> sous la même tension : les harmoniques coïncident, pas le fondamental.`)
+        : L("Current through the series RL load. The inductance attenuates the harmonics more and more as their frequency rises, while passing the 50 Hz component.", "Courant dans la charge RL série. L’inductance atténue de plus en plus les harmoniques quand leur fréquence augmente, tout en laissant passer la composante à 50 Hz.");
     document.querySelectorAll("[data-spectrum-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.spectrumMode === spectrumMode)));
     const rmsUnit = spectrumMode === "voltage" ? "V rms" : "A rms";
     const peakRows = [[L("Fundamental · 50 Hz", "Fondamental · 50 Hz"), `${fixed(data[1], 2)} ${rmsUnit}`]];
@@ -2794,6 +3153,17 @@
         }
       });
       [5, 7].forEach(rank => peakRows.push([L(`Rank ${rank} · ${rank * 50} Hz`, `Rang ${rank} · ${rank * 50} Hz`), `${fixed(data[rank], 2)} ${rmsUnit}`]));
+    }
+    if (spectrum.machine) {
+      // Impedance per phase: the full machine model and the RL model of the harmonics, at a few frequencies.
+      peakRows.push([L("Impedance per phase", "Impédance par phase"), L("machine · RL model", "machine · modèle RL")]);
+      const ranks = [1, 5, 7, ...(spectrum.carrierPeriods ? [spectrum.carrierPeriods] : [11, 13])];
+      ranks.forEach(rank => {
+        const omega = 2 * Math.PI * spectrum.binHz * rank;
+        const machineZ = cAbs(imImpedance(omega, rank % 3 === 2 ? -1 : 1, spectrum.speed));
+        const rlZ = Math.hypot(im.Rs, omega * im.sigma * im.Ls);
+        peakRows.push([`${lgNum(rank * spectrum.binHz)} Hz${rank % 3 === 2 ? L(" · backwards", " · inverse") : ""}`, `${fixed(machineZ, 1)} Ω · ${fixed(rlZ, 1)} Ω`]);
+      });
     }
     const peakList = document.querySelector("#spectrumPeaks");
     peakList.replaceChildren();
@@ -2821,6 +3191,11 @@
       return L(`f<sub>s</sub> = ${fs} kHz · m<sub>f</sub> ${tag(odd, odd ? "odd ✓" : "even ✗")} · ${tag(triple, triple ? "multiple of 3 ✓" : "not a multiple of 3 ✗")}${amplitudeRatio > 1 ? ` · ${tag(false, "m<sub>a</sub> &gt; 1: overmodulation")}` : ""}`,
         `f<sub>s</sub> = ${fs} kHz · m<sub>f</sub> ${tag(odd, odd ? "impair ✓" : "pair ✗")} · ${tag(triple, triple ? "multiple de 3 ✓" : "pas multiple de 3 ✗")}${amplitudeRatio > 1 ? ` · ${tag(false, "m<sub>a</sub> &gt; 1 : surmodulation")}` : ""}`);
     }
+    if (kind === "spwm3") {
+      const over = amplitudeRatio > svmAmplitudeLimit + 1e-9;
+      return LF(`f<sub>s</sub> = ${fs} kHz · references + third harmonic (m<sub>a</sub>/6): linear up to m<sub>a</sub> = 2/√3 ≈ 1.15${over ? ` · <span class="bad">m<sub>a</sub> &gt; 1.15: overmodulation</span>` : ""}`,
+        `f<sub>s</sub> = ${fs} kHz · références + harmonique 3 (m<sub>a</sub>/6) : linéaire jusqu’à m<sub>a</sub> = 2/√3 ≈ 1.15${over ? ` · <span class="bad">m<sub>a</sub> &gt; 1.15 : surmodulation</span>` : ""}`);
+    }
     const limitNote = amplitudeRatio > svmAmplitudeLimit
       ? L(" · limited to its linear range, m<sub>a</sub> = 2/√3 ≈ 1.15", " · limitée à sa zone linéaire, m<sub>a</sub> = 2/√3 ≈ 1,15")
       : amplitudeRatio > 1 ? L(" · still linear up to m<sub>a</sub> = 2/√3 ≈ 1.15", " · encore linéaire jusqu’à m<sub>a</sub> = 2/√3 ≈ 1,15") : "";
@@ -2836,6 +3211,8 @@
     document.querySelector("#spectrumBusOut").textContent = `${fixed(bus, 0)} V`;
     document.querySelector("#loadROut").textContent = `${fixed(Number(loadResistanceInput.value), 1)} Ω`;
     document.querySelector("#loadLOut").textContent = `${fixed(Number(loadInductanceInput.value), 1)} mH`;
+    const speedNow = Number(spectrumSpeedInput.value);
+    document.querySelector("#spectrumSpeedOut").textContent = `${lgNum(speedNow)} ${L("rpm", "tr/min")} · g = ${fixed(1 - speedNow / (60 * 50 / im.rho), 3)}`;
     document.querySelector("#spectrumRatioOut").textContent = sixStep ? "—" : String(ratio);
     document.querySelector("#spectrumModulationOut").textContent = sixStep ? "—" : fixed(amplitudeRatio, 2);
     ["#ratioControl", "#maControl"].forEach(selector => {
@@ -2863,30 +3240,66 @@
     drawTimeDomain(spectrum);
     const signalUnit = spectrumMode === "voltage" ? "V rms" : "A rms";
     const peak = data[1];
-    const impedance = Math.hypot(spectrum.resistance, 2 * Math.PI * 50 * spectrum.inductance);
-    const theoreticalVoltage = sixStep ? Math.SQRT2 * bus / Math.PI : Math.min(amplitudeRatio, kind === "svm" ? svmAmplitudeLimit : 1) * bus / (2 * Math.SQRT2);
+    const impedance = spectrum.machine ? cAbs(imImpedance(2 * Math.PI * 50, 1, spectrum.speed)) : Math.hypot(spectrum.resistance, 2 * Math.PI * 50 * spectrum.inductance);
+    const theoreticalVoltage = sixStep ? Math.SQRT2 * bus / Math.PI : Math.min(amplitudeRatio, kind === "svm" || kind === "spwm3" ? svmAmplitudeLimit : 1) * bus / (2 * Math.SQRT2);
     const theoreticalCurrent = theoreticalVoltage / impedance;
-    const common = L(`${sampleCountLabel()} samples per 50 Hz cycle (${fixed(spectrum.binHz, 0)} Hz FFT bins), periodic steady-state RL current. THD sums the harmonic bins from 100 Hz to 25 kHz, fundamental excluded.`,
+    const common = spectrum.machine ? LF(`${sampleCountLabel()} samples per 50 Hz cycle (${fixed(spectrum.binHz, 0)} Hz FFT bins). Machine current in steady state at the imposed speed N = ${lgNum(spectrum.speed)} rpm, per-phase model with the leakage on the rotor side (tab 01): each harmonic of the three phase voltages is split into positive and negative sequences, which see the slips 1 − ρΩ/(nω) and 1 + ρΩ/(nω). Fundamental impedance |Z| = ${fixed(impedance, 1)} Ω. THD sums the harmonic bins from 100 Hz to 25 kHz, fundamental excluded.`,
+      `${sampleCountLabel().replace(",", " ")} échantillons par période à 50 Hz (raies FFT de ${fixed(spectrum.binHz, 0)} Hz). Courant de la machine en régime permanent à la vitesse imposée N = ${lgNum(spectrum.speed)} tr/min, modèle par phase avec les fuites ramenées au rotor (onglet 01) : chaque harmonique des trois tensions simples est séparé en séquences directe et inverse, qui voient les glissements 1 − ρΩ/(nω) et 1 + ρΩ/(nω). Impédance au fondamental |Z| = ${fixed(impedance, 1)} Ω. Le THD somme les raies harmoniques de 100 Hz à 25 kHz, hors fondamental.`) : L(`${sampleCountLabel()} samples per 50 Hz cycle (${fixed(spectrum.binHz, 0)} Hz FFT bins), periodic steady-state RL current. THD sums the harmonic bins from 100 Hz to 25 kHz, fundamental excluded.`,
       `${sampleCountLabel().replace(",", " ")} échantillons par période à 50 Hz (raies FFT de ${fixed(spectrum.binHz, 0)} Hz), courant RL périodique en régime permanent. Le THD somme les raies harmoniques de 100 Hz à 25 kHz, hors fondamental.`);
     const specific = {
       sixstep: L(`Six-step: each leg conducts 180°. Expected: ranks 6k ± 1 only, amplitude V1/n, voltage THD ≈ 31%. Fundamental check: V1 = √2·E/π = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms.`,
         `Six pas : chaque bras conduit 180°. Attendu : rangs 6k ± 1 seulement, d’amplitude V1/n, THD de tension ≈ 31 %. Vérification du fondamental : V1 = √2·E/π = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms`),
       spwm: L(`Sine PWM with natural sampling and one triangular carrier shared by the three legs. Fundamental check in the linear range: V1 = m_a·E/(2√2) = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms${amplitudeRatio > 1 ? " (not valid here: overmodulation)" : ""}.`,
         `MLI sinus en échantillonnage naturel, une seule porteuse triangulaire pour les trois bras. Vérification du fondamental en zone linéaire : V1 = m_a·E/(2√2) = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms${amplitudeRatio > 1 ? " (non valable ici : surmodulation)" : ""}`),
+      spwm3: LF(`Sine PWM with third-harmonic injection, −(m_a/6)·cos 3θ added to the three references: it cancels in the phase voltages. Fundamental check in the linear range (m_a ≤ 2/√3): V1 = m_a·E/(2√2) = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms${amplitudeRatio > svmAmplitudeLimit ? " (not valid here: overmodulation)" : ""}.`,
+        `MLI sinus avec injection d’harmonique 3, −(m_a/6)·cos 3θ ajouté aux trois références : il s’annule dans les tensions simples. Vérification du fondamental en zone linéaire (m_a ≤ 2/√3) : V1 = m_a·E/(2√2) = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms${amplitudeRatio > svmAmplitudeLimit ? " (non valable ici : surmodulation)" : ""}`),
       svm: L(`Centred seven-segment SVM, reference sampled once per switching period. Fundamental check: V1 = m_a·E/(2√2) = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms.`,
         `SVM centrée à sept segments, référence échantillonnée une fois par période de découpage. Vérification du fondamental : V1 = m_a·E/(2√2) = ${fixed(theoreticalVoltage, 2)} V rms, I1 = ${fixed(theoreticalCurrent, 2)} A rms`)
     }[kind];
     document.querySelector("#spectrumModelNote").textContent = `${common} ${specific} ${L(`Displayed ${spectrumMode} fundamental: ${fixed(peak, 2)} ${signalUnit}.`, `Fondamental affiché (${spectrumMode === "voltage" ? "tension" : "courant"}) : ${fixed(peak, 2)} ${signalUnit}.`)}`;
   }
 
-  // S2 opens the tool in six-step, S3 in sine PWM. The notes follow the session.
+  // S2 opens the tool in six-step on the RL load, S3 in sine PWM, S4 on the induction machine with E = 560 V.
+  // Each session keeps its own settings: coming back to a session finds them as they were left.
+  const spectrumInputs = { R: loadResistanceInput, L: loadInductanceInput, mf: spectrumRatioInput, ma: spectrumModulationInput, bus: spectrumBusInput, speed: spectrumSpeedInput, window: timeWindowInput };
+  const spectrumDefaults = {
+    s2: { kind: "sixstep", mode: "voltage", R: "8", L: "8", mf: "21", ma: "0.8", bus: "400", speed: "2770", window: "2" },
+    s3: { kind: "spwm", mode: "voltage", R: "8", L: "8", mf: "21", ma: "0.8", bus: "400", speed: "2770", window: "2" },
+    s4: { kind: "sixstep", mode: "current", R: "8", L: "8", mf: "99", ma: "1.15", bus: "560", speed: "2770", window: "20" }
+  };
+  const spectrumSaved = {};
+  let spectrumHead = null;
   function setSpectrumContext(context) {
     document.querySelectorAll("#spectrumLesson .learn-box[data-spectrum-context]").forEach(box => { box.hidden = box.dataset.spectrumContext !== context; });
     if (context === spectrumContext) return;
+    if (spectrumContext) {
+      spectrumSaved[spectrumContext] = { kind: spectrumModulationKind, mode: spectrumMode, range: spectrumRange };
+      Object.entries(spectrumInputs).forEach(([key, input]) => { spectrumSaved[spectrumContext][key] = input.value; });
+    }
     spectrumContext = context;
-    spectrumModulationKind = context === "s3" ? "spwm" : "sixstep";
+    const state = spectrumSaved[context] || spectrumDefaults[context] || spectrumDefaults.s2;
+    spectrumModulationKind = state.kind;
+    spectrumMode = state.mode;
+    spectrumRange = state.range || "auto";
+    Object.entries(spectrumInputs).forEach(([key, input]) => { input.value = state[key]; });
+    spectrumLoad = context === "s4" ? "machine" : "rl";
+    const machine = spectrumLoad === "machine";
+    document.querySelector("#spectrumLesson").classList.toggle("machine-load", machine);
+    document.querySelector("#loadRControl").hidden = machine;
+    document.querySelector("#loadLControl").hidden = machine;
+    document.querySelector("#speedControl").hidden = !machine;
+    // Head of the panel: RL load in S2 and S3, induction machine in S4.
+    const title = document.querySelector("#spectrumPanelTitle"), tag = document.querySelector("#spectrumPanelTag"), intro = document.querySelector("#spectrumIntro");
+    if (!spectrumHead) spectrumHead = { title: title.innerHTML, tag: tag.innerHTML, intro: intro.innerHTML };
+    title.innerHTML = machine ? L("Output spectrum / induction machine per phase", "Spectre de sortie / machine asynchrone par phase") : spectrumHead.title;
+    tag.innerHTML = machine ? L("50 Hz FUNDAMENTAL · IMPOSED SPEED · IDEAL TWO-LEVEL INVERTER", "FONDAMENTAL 50 Hz · VITESSE IMPOSÉE · ONDULEUR DEUX NIVEAUX IDÉAL") : spectrumHead.tag;
+    intro.innerHTML = machine
+      ? LF("The same inverter now feeds the induction machine of the machines part, turning at an imposed speed N, as with the speed source of its PSIM file. See the spectrum of the phase voltage and of the machine current, and compare the harmonic currents with those of a simple RL load R<sub>S</sub> + jnω·σL<sub>S</sub> (circles).",
+        "Le même onduleur alimente maintenant la machine asynchrone de la partie machines, qui tourne à une vitesse imposée N, comme avec la source de vitesse de son fichier PSIM. Observez le spectre de la tension simple et du courant de la machine, et comparez les courants harmoniques à ceux d’une simple charge RL R<sub>S</sub> + jnω·σL<sub>S</sub> (cercles).")
+      : spectrumHead.intro;
     updateSpectrum();
   }
+
 
   function sampleCountLabel() {
     return "32,768";
@@ -3092,6 +3505,7 @@
     if (panelId !== "sixStepLesson") setSixStepPlaying(false);
     if (panelId !== "movingLesson") mvSetPlaying(false);
     stVisibility(panelId === "statesLesson");
+    tlSetVisible(panelId === "legGameLesson");
     if (clarkeRotating && panelId !== "clarkeLesson") setClarkeRotation(false);
     if (tab.dataset.spectrumContext) setSpectrumContext(tab.dataset.spectrumContext);
     if (panelId === "gameLesson") drawHumanModulator();
@@ -3157,6 +3571,7 @@
     if (event.key !== "Escape") return;
     if (!document.querySelector("#gameResult").hidden) closeGameResult();
     if (!document.querySelector("#gridResult").hidden) closeGridResult();
+    if (!document.querySelector("#tlResult").hidden) tlCloseResult();
   });
   document.querySelector("#closeGridResult").addEventListener("click", closeGridResult);
   document.querySelector("#gridResult").addEventListener("click", event => {
@@ -3352,11 +3767,15 @@
     spectrumMode = button.dataset.spectrumMode;
     updateSpectrum();
   }));
+  document.querySelectorAll("[data-spectrum-range]").forEach(button => button.addEventListener("click", () => {
+    spectrumRange = button.dataset.spectrumRange;
+    if (latestSpectrum) drawSpectrum(latestSpectrum);
+  }));
   timeWindowInput.addEventListener("input", () => {
     if (latestSpectrum) drawTimeDomain(latestSpectrum);
   });
   [loadResistanceInput, loadInductanceInput].forEach(input => input.addEventListener("input", updateSpectrum));
-  [spectrumRatioInput, spectrumBusInput, spectrumModulationInput].forEach(input => input.addEventListener("input", updateSpectrum));
+  [spectrumRatioInput, spectrumBusInput, spectrumModulationInput, spectrumSpeedInput].forEach(input => input.addEventListener("input", updateSpectrum));
   document.querySelectorAll("[data-modulation]").forEach(button => button.addEventListener("click", () => {
     spectrumModulationKind = button.dataset.modulation;
     updateSpectrum();
@@ -5635,6 +6054,937 @@
     ["pointerup", "pointercancel"].forEach(name => svg.addEventListener(name, () => { mv.dragging = false; }));
   })();
 
+  // ---------- S4 · tab 01: U/f control, torque–speed curves of the induction machine ----------
+  const uf = { law: "uf", load: "constant", family: true, lawCache: {}, familyCache: {} };
+  const ufFreqInput = document.querySelector("#ufFreq");
+  const ufColors = { motor: "#14836b", family: "#b8c2bc", load: "#7a5ea8", point: "#e36a42", sine: "#2874a5", h3: "#b7861d", ink: "#17231f", muted: "#65736d", grid: "#e3e9e5", axis: "#aebbb4" };
+  const ufRpm = () => L("rpm", "tr/min");
+  const ufFamily = [10, 20, 30, 40, 50, 60, 70];
+  const ufMaOf = vs => 2 * Math.SQRT2 * vs / im.E;
+
+  // Voltage law of the inverter. V_S fixed: V_S = E/√6 ≈ 229 V at every frequency. U/f: V_S = 230 V × f/50 Hz,
+  // limited to E/√6. U/f + R_S·I_S: the inverter adds the resistive drop so that the stator flux keeps its nominal value.
+  function ufPointAt(law, f, speed) {
+    if (law === "fixed") return imPoint(f, speed, { vs: im.Vmax });
+    if (law === "uf") return imPoint(f, speed, { vs: Math.min(im.Vn * f / im.fn, im.Vmax) });
+    return imPoint(f, speed, { vm: imNominal.Vm * f / im.fn, vLimit: im.Vmax });
+  }
+  function ufLoadTorque(load, speed) {
+    if (load === "none") return 0;
+    if (load === "constant") return imNominal.torque;
+    return imNominal.torque * (speed / im.Nn) ** 2;
+  }
+  // Stable operating point: coming down from N_s, the first speed where the motor torque reaches the load torque.
+  function ufOperatingPoint(law, f, load) {
+    const synchronous = 60 * f / im.rho;
+    if (load === "none") return { speed: synchronous, point: ufPointAt(law, f, synchronous), stalled: false };
+    const gap = speed => ufPointAt(law, f, speed).torque - ufLoadTorque(load, speed);
+    let above = synchronous;
+    for (let k = 1; k <= 400; k++) {
+      const speed = synchronous * (1 - k / 400);
+      if (gap(speed) >= 0) {
+        let low = speed, high = above;
+        for (let i = 0; i < 40; i++) {
+          const middle = (low + high) / 2;
+          if (gap(middle) >= 0) low = middle; else high = middle;
+        }
+        return { speed: low, point: ufPointAt(law, f, low), stalled: false };
+      }
+      above = speed;
+    }
+    return { speed: 0, point: ufPointAt(law, f, 0), stalled: true };
+  }
+  function ufCurve(law, f, count = 160) {
+    const synchronous = 60 * f / im.rho;
+    return Array.from({ length: count + 1 }, (_, k) => {
+      const speed = synchronous * k / count;
+      return { speed, torque: ufPointAt(law, f, speed).torque };
+    });
+  }
+  // V_S(f_S) actually applied, at the operating point with the chosen load (it differs from the plain U/f line
+  // only with the compensation). Cached: it does not depend on the frequency chosen with the slider.
+  function ufLawCurve(law, load) {
+    const key = `${law}|${load}`;
+    if (!uf.lawCache[key]) {
+      uf.lawCache[key] = [];
+      for (let f = 1; f <= 75; f += 1) uf.lawCache[key].push({ f, vs: ufOperatingPoint(law, f, load).point.Vs });
+    }
+    return uf.lawCache[key];
+  }
+
+  const ufTorqueGeometry = { left: 74, right: 760, top: 26, bottom: 380, speedMax: 4600, torqueMax: 60 };
+  function ufDrawTorque(f, op) {
+    const svg = document.querySelector("#ufTorque");
+    const { left, right, top, bottom, speedMax, torqueMax } = ufTorqueGeometry;
+    const x = speed => left + speed / speedMax * (right - left);
+    const y = torque => bottom - torque / torqueMax * (bottom - top);
+    const yClamped = torque => y(clamp(torque, -5, torqueMax * 1.4));
+    const text = (px, py, content, extra = {}) => svg.append(svgRich(px, py, content, { fill: ufColors.muted, "font-size": "10", ...extra }));
+    svg.replaceChildren();
+    const defs = makeSvg("defs");
+    const clip = makeSvg("clipPath", { id: "ufTorqueClip" });
+    clip.append(makeSvg("rect", { x: left, y: top, width: right - left, height: bottom - top }));
+    defs.append(clip);
+    svg.append(defs);
+    for (let speed = 0; speed <= speedMax; speed += 500) {
+      svg.append(makeSvg("line", { x1: x(speed), y1: top, x2: x(speed), y2: bottom, stroke: ufColors.grid, "stroke-width": "1" }));
+      if (speed % 1000 === 0) text(x(speed), bottom + 16, lgNum(speed), { "text-anchor": "middle", "font-size": "9" });
+    }
+    for (let torque = 0; torque <= torqueMax; torque += 10) {
+      svg.append(makeSvg("line", { x1: left, y1: y(torque), x2: right, y2: y(torque), stroke: torque ? ufColors.grid : ufColors.axis, "stroke-width": "1" }));
+      text(left - 8, y(torque) + 3, String(torque), { "text-anchor": "end", "font-size": "9" });
+    }
+    text((left + right) / 2, bottom + 34, `N / ${ufRpm()}`, { "text-anchor": "middle", fill: ufColors.ink });
+    svg.append(svgRich(16, (top + bottom) / 2, "C_{m} / N·m", { transform: `rotate(-90 16 ${(top + bottom) / 2})`, "text-anchor": "middle", fill: ufColors.ink, "font-size": "10" }));
+    // Rated torque of the model.
+    svg.append(makeSvg("line", { x1: left, y1: y(imNominal.torque), x2: right, y2: y(imNominal.torque), stroke: ufColors.muted, "stroke-width": "1", "stroke-dasharray": "2 4" }));
+    text(right - 4, y(imNominal.torque) + 13, `C_{mn} = ${fixed(imNominal.torque, 1)} N·m`, { "text-anchor": "end", "font-size": "9" });
+    const plot = makeSvg("g", { "clip-path": "url(#ufTorqueClip)" });
+    svg.append(plot);
+    const pathOf = points => points.map((point, index) => `${index ? "L" : "M"} ${x(point.speed).toFixed(1)} ${yClamped(point.torque).toFixed(1)}`).join(" ");
+    if (uf.family) {
+      if (!uf.familyCache[uf.law]) uf.familyCache[uf.law] = ufFamily.map(frequency => ({ frequency, points: ufCurve(uf.law, frequency, 120) }));
+      uf.familyCache[uf.law].forEach(({ frequency, points }) => {
+        if (Math.abs(frequency - f) < .25) return;
+        plot.append(makeSvg("path", { d: pathOf(points), fill: "none", stroke: ufColors.family, "stroke-width": "1.4" }));
+        text(x(60 * frequency / im.rho) - 3, bottom - 5, `${frequency} Hz`, { "text-anchor": "end", fill: "#98a69e", "font-size": "9" });
+      });
+    }
+    // Load curve.
+    if (uf.load !== "none") {
+      const loadPoints = Array.from({ length: 93 }, (_, k) => ({ speed: speedMax * k / 92, torque: ufLoadTorque(uf.load, speedMax * k / 92) }));
+      plot.append(makeSvg("path", { d: pathOf(loadPoints), fill: "none", stroke: ufColors.load, "stroke-width": "2", "stroke-dasharray": "7 5" }));
+      const labelSpeed = uf.load === "constant" ? 300 : 3900;
+      text(x(labelSpeed), yClamped(ufLoadTorque(uf.load, labelSpeed)) - 7, L("load C_{R}", "charge C_{R}"), { fill: ufColors.load, "font-weight": "700", ...lgHalo });
+    }
+    // Motor curve at the chosen frequency.
+    const synchronous = 60 * f / im.rho;
+    const curve = ufCurve(uf.law, f);
+    plot.append(makeSvg("path", { d: pathOf(curve), fill: "none", stroke: ufColors.motor, "stroke-width": "3", "stroke-linejoin": "round" }));
+    const peak = curve.reduce((best, point) => point.torque > best.torque ? point : best, curve[0]);
+    if (peak.torque > torqueMax) {
+      const roomRight = x(peak.speed) < right - 230;
+      text(x(peak.speed) + (roomRight ? 10 : -10), top + 30, LF(`↑ off scale: C_{max} ≈ ${fixed(peak.torque, 0)} N·m`, `↑ hors échelle : C_{max} ≈ ${fixed(peak.torque, 0)} N·m`), { "text-anchor": roomRight ? "start" : "end", fill: ufColors.motor, "font-weight": "700", ...lgHalo });
+    }
+    else text(clamp(x(peak.speed), left + 50, right - 50), y(peak.torque) - 9, `f_{S} = ${fixed(f, 1)} Hz`, { "text-anchor": "middle", fill: ufColors.motor, "font-size": "11", "font-weight": "700", ...lgHalo });
+    // Synchronous speed.
+    svg.append(makeSvg("line", { x1: x(synchronous), y1: top, x2: x(synchronous), y2: bottom, stroke: ufColors.motor, "stroke-width": "1.2", "stroke-dasharray": "3 4" }));
+    text(clamp(x(synchronous), left + 20, right - 20), top - 8, `N_{s} = ${lgNum(synchronous)}`, { "text-anchor": "middle", fill: ufColors.motor, "font-weight": "700" });
+    // Operating point.
+    if (op.stalled) {
+      const startTorque = op.point.torque, py = yClamped(startTorque);
+      svg.append(makeSvg("path", { d: `M ${x(0) - 7} ${py - 7} l 14 14 m 0 -14 l -14 14`, stroke: "#c84e4e", "stroke-width": "3" }));
+      text(x(0) + 14, y(torqueMax * .82), LF("stalled: C_{m} < C_{R} at every speed", "calée : C_{m} < C_{R} à toutes les vitesses"), { fill: "#c84e4e", "font-size": "11", "font-weight": "700", ...lgHalo });
+    } else {
+      const px = x(op.speed), py = yClamped(op.point.torque);
+      svg.append(makeSvg("line", { x1: px, y1: py, x2: px, y2: bottom, stroke: ufColors.point, "stroke-width": "1", "stroke-dasharray": "3 3" }));
+      svg.append(makeSvg("circle", { cx: px, cy: py, r: "6", fill: "#f9fbf9", stroke: ufColors.point, "stroke-width": "3" }));
+      const onLeft = px > right - 210;
+      text(onLeft ? px - 12 : px + 12, Math.min(py - 12, bottom - 24), `N = ${lgNum(op.speed)} ${ufRpm()} · C_{m} = ${fixed(op.point.torque, 1)} N·m`, { "text-anchor": onLeft ? "end" : "start", fill: ufColors.ink, "font-size": "11", "font-weight": "700", ...lgHalo });
+    }
+    svg.append(makeSvg("line", { x1: left, y1: top, x2: left, y2: bottom, stroke: ufColors.ink, "stroke-width": "1" }));
+    svg.append(makeSvg("line", { x1: left, y1: bottom, x2: right, y2: bottom, stroke: ufColors.ink, "stroke-width": "1" }));
+  }
+
+  function ufDrawCircuit(f, op) {
+    const svg = document.querySelector("#ufCircuit");
+    const p = op.point, ink = ufColors.ink;
+    const top = 46, bottom = 196, mid = 121;
+    svg.replaceChildren();
+    const wire = d => svg.append(makeSvg("path", { d, fill: "none", stroke: ink, "stroke-width": "1.5" }));
+    const label = (px, py, content, extra = {}) => svg.append(svgRich(px, py, content, { fill: ink, "font-size": "11", ...extra }));
+    // Source.
+    svg.append(makeSvg("circle", { cx: 54, cy: mid, r: "22", fill: "#f9fbf9", stroke: ufColors.point, "stroke-width": "2" }));
+    svg.append(makeSvg("path", { d: `M 42 ${mid} C 47 ${mid - 12} 51 ${mid - 12} 54 ${mid} S 61 ${mid + 12} 66 ${mid}`, fill: "none", stroke: ufColors.point, "stroke-width": "1.6" }));
+    wire(`M 54 ${mid - 22} V ${top} H 116 M 176 ${top} H 520 V 96 M 520 146 V ${bottom} H 54 V ${mid + 22}`);
+    label(22, 226, `V_{S} = ${fixed(p.Vs, 1)} V · ${fixed(f, 1)} Hz`, { fill: ufColors.point, "font-weight": "700" });
+    // R_S.
+    svg.append(makeSvg("rect", { x: 116, y: top - 10, width: 60, height: 20, fill: "#f9fbf9", stroke: ink, "stroke-width": "1.6" }));
+    label(146, top - 18, `R_{S} = ${fixed(im.Rs, 1)} Ω`, { "text-anchor": "middle", fill: ufColors.muted, "font-size": "10" });
+    lgArrow(svg, 74, top - 12, 104, top - 12, ufColors.point, 1.6);
+    label(78, top - 18, "I_{S}", { fill: ufColors.point, "font-weight": "700" });
+    label(64, top + 18, `${fixed(p.Is, 1)} A`, { fill: ufColors.point, "font-size": "10", "font-weight": "700" });
+    // Magnetising branch L_S.
+    svg.append(makeSvg("circle", { cx: 236, cy: top, r: "3.5", fill: ink }));
+    svg.append(makeSvg("circle", { cx: 236, cy: bottom, r: "3.5", fill: ink }));
+    let coil = `M 236 ${top} V 88`;
+    for (let turn = 0; turn < 4; turn++) coil += " a 7 7 0 0 1 0 14";
+    coil += ` V ${bottom}`;
+    svg.append(makeSvg("path", { d: coil, fill: "none", stroke: ufColors.motor, "stroke-width": "2" }));
+    label(226, 106, "L_{S}", { "text-anchor": "end", fill: ufColors.motor, "font-weight": "700" });
+    label(226, 121, `${fixed(im.Ls * 1000, 0)} mH`, { "text-anchor": "end", fill: ufColors.muted, "font-size": "10" });
+    label(226, 156, `I_{μ} = ${fixed(p.Imu, 1)} A`, { "text-anchor": "end", fill: ufColors.motor, "font-size": "10", "font-weight": "700" });
+    lgArrow(svg, 268, bottom - 8, 268, top + 10, "#7a5408", 1.5);
+    label(276, 112, "V_{m} = ω_{S}·Φ_{S}", { fill: "#7a5408", "font-size": "10", "font-weight": "700" });
+    label(276, 127, `${fixed(p.Vm, 1)} V`, { fill: "#7a5408", "font-size": "10", "font-weight": "700" });
+    // Rotor branch: L_fR and R_R′/g.
+    let leak = `M 340 ${top}`;
+    for (let turn = 0; turn < 4; turn++) leak += " a 9 9 0 0 1 18 0";
+    svg.append(makeSvg("rect", { x: 338, y: top - 12, width: 76, height: 13, fill: "#f9fbf9" }));
+    svg.append(makeSvg("path", { d: leak, fill: "none", stroke: ink, "stroke-width": "2" }));
+    label(376, top - 18, `L_{fR} = ${fixed(im.Lf * 1000, 0)} mH`, { "text-anchor": "middle", fill: ufColors.muted, "font-size": "10" });
+    lgArrow(svg, 434, top - 12, 466, top - 12, ufColors.sine, 1.6);
+    label(438, top - 18, "I_{R}′", { fill: ufColors.sine, "font-weight": "700" });
+    label(470, top + 18, `${fixed(p.Ir, 1)} A`, { "text-anchor": "end", fill: ufColors.sine, "font-size": "10", "font-weight": "700" });
+    svg.append(makeSvg("rect", { x: 510, y: 96, width: 20, height: 50, fill: "#f9fbf9", stroke: ink, "stroke-width": "1.6" }));
+    lgArrow(svg, 498, 156, 544, 86, ink, 1.2);
+    const rotorResistance = p.slip > 1e-6 ? `${fixed(im.Rr2 / p.slip, 1)} Ω` : "∞";
+    label(552, 112, "R_{R}′/g", { "font-weight": "700" });
+    label(552, 128, rotorResistance, { fill: ufColors.muted, "font-size": "10" });
+    label(552, 152, `g = ${fixed(p.slip, 3)}`, { fill: ufColors.muted, "font-size": "10" });
+    label(520, 226, L("rotor side, referred to the stator", "côté rotor, ramené au stator"), { "text-anchor": "middle", fill: ufColors.muted, "font-size": "9" });
+  }
+
+  function ufDrawLaw(f, op) {
+    const svg = document.querySelector("#ufLaw");
+    const left = 58, right = 496, top = 22, bottom = 262, fMax = 75, vMax = 260;
+    const x = frequency => left + frequency / fMax * (right - left);
+    const y = volts => bottom - volts / vMax * (bottom - top);
+    const text = (px, py, content, extra = {}) => svg.append(svgRich(px, py, content, { fill: ufColors.muted, "font-size": "10", ...extra }));
+    const sineLimit = im.E / (2 * Math.SQRT2);
+    svg.replaceChildren();
+    svg.append(makeSvg("rect", { x: left, y: y(sineLimit), width: right - left, height: bottom - y(sineLimit), fill: "#eef6f2" }));
+    svg.append(makeSvg("rect", { x: left, y: y(im.Vmax), width: right - left, height: y(sineLimit) - y(im.Vmax), fill: "#fbf3dc" }));
+    for (let frequency = 0; frequency <= fMax; frequency += 10) {
+      svg.append(makeSvg("line", { x1: x(frequency), y1: top, x2: x(frequency), y2: bottom, stroke: ufColors.grid, "stroke-width": "1" }));
+      text(x(frequency), bottom + 15, String(frequency), { "text-anchor": "middle", "font-size": "9" });
+    }
+    for (let volts = 0; volts <= 250; volts += 50) {
+      svg.append(makeSvg("line", { x1: left, y1: y(volts), x2: right, y2: y(volts), stroke: volts ? ufColors.grid : ufColors.axis, "stroke-width": "1" }));
+      text(left - 7, y(volts) + 3, String(volts), { "text-anchor": "end", "font-size": "9" });
+    }
+    // Inverter limits, with the m_a axis on the right.
+    [[sineLimit, ufColors.sine, "m_{a} = 1", L("sine PWM", "MLI sinus")], [im.Vmax, ufColors.h3, "m_{a} = 1.15", L("+ 3rd harmonic", "+ harmonique 3")]].forEach(([volts, color, ratio, name], index) => {
+      svg.append(makeSvg("line", { x1: left, y1: y(volts), x2: right, y2: y(volts), stroke: color, "stroke-width": "1.5", "stroke-dasharray": "5 4" }));
+      text(right + 5, y(volts) + (index ? -2 : 9), ratio, { fill: color, "font-size": "9", "font-weight": "700" });
+      text(left + 6, y(volts) + (index ? -5 : 13), name, { fill: color, "font-size": "9", "font-weight": "700" });
+    });
+    text(right + 5, y(0) + 3, "0", { fill: ufColors.muted, "font-size": "9" });
+    text(right + 5, y(.5 * sineLimit) + 3, "m_{a} = 0.5", { fill: ufColors.muted, "font-size": "9" });
+    // Plain U/f line for comparison when the compensation is on.
+    if (uf.law === "comp") svg.append(makeSvg("path", { d: `M ${x(0)} ${y(0)} L ${x(im.Vmax * im.fn / im.Vn)} ${y(im.Vmax)} H ${x(fMax)}`, fill: "none", stroke: ufColors.muted, "stroke-width": "1.2", "stroke-dasharray": "3 4" }));
+    const curve = ufLawCurve(uf.law, uf.load);
+    const path = [{ f: 0, vs: uf.law === "fixed" ? im.Vmax : uf.law === "uf" ? 0 : curve[0].vs }, ...curve].map((point, index) => `${index ? "L" : "M"} ${x(point.f).toFixed(1)} ${y(point.vs).toFixed(1)}`).join(" ");
+    svg.append(makeSvg("path", { d: path, fill: "none", stroke: ufColors.motor, "stroke-width": "2.6", "stroke-linejoin": "round" }));
+    svg.append(makeSvg("line", { x1: x(f), y1: y(op.point.Vs), x2: x(f), y2: bottom, stroke: ufColors.point, "stroke-width": "1", "stroke-dasharray": "3 3" }));
+    svg.append(makeSvg("circle", { cx: x(f), cy: y(op.point.Vs), r: "5.5", fill: "#f9fbf9", stroke: ufColors.point, "stroke-width": "3" }));
+    text((left + right) / 2, bottom + 32, "f_{S} / Hz", { "text-anchor": "middle", fill: ufColors.ink });
+    svg.append(svgRich(14, (top + bottom) / 2, "V_{S} / V", { transform: `rotate(-90 14 ${(top + bottom) / 2})`, "text-anchor": "middle", fill: ufColors.ink, "font-size": "10" }));
+    svg.append(makeSvg("line", { x1: left, y1: top, x2: left, y2: bottom, stroke: ufColors.ink, "stroke-width": "1" }));
+    svg.append(makeSvg("line", { x1: right, y1: top, x2: right, y2: bottom, stroke: ufColors.ink, "stroke-width": "1" }));
+  }
+
+  function ufMessage(f, op) {
+    const p = op.point, fluxRatio = p.flux / imNominal.flux, synchronous = 60 * f / im.rho;
+    const parts = [];
+    let status = "ok";
+    if (op.stalled) {
+      status = "bad";
+      parts.push(LF(`<strong>The machine stalls.</strong> At every speed below N<sub>s</sub>, the motor torque stays below the load torque: the load wins and the machine stops.`,
+        `<strong>La machine cale.</strong> À toutes les vitesses en dessous de N<sub>s</sub>, le couple moteur reste inférieur au couple de charge : la charge l’emporte et la machine s’arrête.`));
+      if (uf.law === "uf") parts.push(LF(`At standstill the flux is only ${fixed(fluxRatio * 100, 0)} % of its nominal value: at ${fixed(f, 1)} Hz, V<sub>S</sub> = ${fixed(p.Vs, 1)} V and the drop R<sub>S</sub>·I<sub>S</sub> = ${fixed(im.Rs * p.Is, 1)} V is no longer small. Try the compensation.`,
+        `À l’arrêt, le flux n’est plus que ${fixed(fluxRatio * 100, 0)} % de sa valeur nominale : à ${fixed(f, 1)} Hz, V<sub>S</sub> = ${fixed(p.Vs, 1)} V et la chute R<sub>S</sub>·I<sub>S</sub> = ${fixed(im.Rs * p.Is, 1)} V n’est plus négligeable. Essayez la compensation.`));
+      else parts.push(LF(`Even at nominal flux, the slip speed needed for this torque, about ${lgNum(60 * im.fn / im.rho - im.Nn)} ${ufRpm()}, is larger than N<sub>s</sub>: the frequency is too low to start this load.`,
+        `Même à flux nominal, la vitesse de glissement nécessaire pour ce couple, environ ${lgNum(60 * im.fn / im.rho - im.Nn)} ${ufRpm()}, dépasse N<sub>s</sub> : la fréquence est trop basse pour démarrer cette charge.`));
+    } else {
+      parts.push(LF(`<strong>N = ${lgNum(op.speed)} ${ufRpm()}</strong>, ${lgNum(synchronous - op.speed)} ${ufRpm()} below N<sub>s</sub> = ${lgNum(synchronous)} ${ufRpm()} (g = ${fixed(p.slip, 3)}).`,
+        `<strong>N = ${lgNum(op.speed)} ${ufRpm()}</strong>, ${lgNum(synchronous - op.speed)} ${ufRpm()} sous N<sub>s</sub> = ${lgNum(synchronous)} ${ufRpm()} (g = ${fixed(p.slip, 3)}).`));
+    }
+    if (fluxRatio > 1.1) {
+      status = status === "bad" ? "bad" : "warn";
+      parts.push(LF(`<strong>Flux at ${fixed(fluxRatio * 100, 0)} % of its nominal value.</strong> In a real machine the iron saturates and the magnetising current becomes much larger than the ${fixed(p.Imu, 1)} A of this linear model.`,
+        `<strong>Flux à ${fixed(fluxRatio * 100, 0)} % de sa valeur nominale.</strong> Dans une vraie machine, le fer sature et le courant magnétisant devient bien plus grand que les ${fixed(p.Imu, 1)} A de ce modèle linéaire.`));
+    }
+    if (p.Is > 1.1 * im.In) {
+      status = status === "bad" ? "bad" : "warn";
+      parts.push(LF(`<strong>I<sub>S</sub> = ${fixed(p.Is, 1)} A</strong>, above I<sub>Sn</sub> = ${fixed(im.In, 1)} A: the machine and the inverter overheat.`,
+        `<strong>I<sub>S</sub> = ${fixed(p.Is, 1)} A</strong>, au-dessus de I<sub>Sn</sub> = ${fixed(im.In, 1)} A : la machine et l’onduleur chauffent trop.`));
+    }
+    if (!op.stalled && fluxRatio < .9 && f < im.fn) {
+      status = status === "bad" ? "bad" : "warn";
+      parts.push(LF(`The flux has dropped to ${fixed(fluxRatio * 100, 0)} %: at low frequency the drop R<sub>S</sub>·I<sub>S</sub> = ${fixed(im.Rs * p.Is, 1)} V takes a large share of V<sub>S</sub> = ${fixed(p.Vs, 1)} V.`,
+        `Le flux est tombé à ${fixed(fluxRatio * 100, 0)} % : à basse fréquence, la chute R<sub>S</sub>·I<sub>S</sub> = ${fixed(im.Rs * p.Is, 1)} V prend une grande part de V<sub>S</sub> = ${fixed(p.Vs, 1)} V.`));
+    }
+    if (f > im.fn + .01 && p.Vs >= im.Vmax - .5) {
+      parts.push(LF(`<strong>Field weakening:</strong> the inverter is at its voltage limit, E/√6 ≈ ${fixed(im.Vmax, 0)} V with third-harmonic injection. The flux falls as 1/f<sub>S</sub>, and the maximum torque as 1/f<sub>S</sub>².`,
+        `<strong>Défluxage :</strong> l’onduleur est à sa limite de tension, E/√6 ≈ ${fixed(im.Vmax, 0)} V avec injection d’harmonique 3. Le flux diminue en 1/f<sub>S</sub>, et le couple maximal en 1/f<sub>S</sub>².`));
+    }
+    const node = document.querySelector("#ufMessage");
+    node.className = `states-message ${status}`;
+    node.innerHTML = parts.join(" ");
+  }
+
+  function ufReadouts(f, op) {
+    const p = op.point, ma = ufMaOf(p.Vs), fluxRatio = p.flux / imNominal.flux;
+    const zone = ma <= 1 + 1e-9 ? L("sine PWM", "MLI sinus") : ma <= 2 / Math.sqrt(3) + 1e-6 ? L("+ 3rd harmonic", "+ harmonique 3") : L("overmodulation", "surmodulation");
+    document.querySelector("#ufFreqOut").innerHTML = `f<sub>S</sub> = ${fixed(f, 1)} Hz · N<sub>s</sub> = ${lgNum(60 * f / im.rho)} ${ufRpm()}`;
+    document.querySelector("#ufReadout").innerHTML = [
+      lgCell("V<sub>S</sub>", `${fixed(p.Vs, 1)} V`, { tone: "orange", sub: `m<sub>a</sub> = ${fixed(ma, 3)} · ${zone}` }),
+      lgCell("N", `${lgNum(op.speed)} ${ufRpm()}`, { sub: `N<sub>s</sub> − N = ${lgNum(60 * f / im.rho - op.speed)} ${ufRpm()}` }),
+      lgCell("I<sub>S</sub>", `${fixed(p.Is, 1)} A`, { sub: `I<sub>Sn</sub> = ${fixed(im.In, 1)} A`, warn: p.Is > 1.1 * im.In }),
+      lgCell("Φ<sub>S</sub> / Φ<sub>Sn</sub>", `${fixed(fluxRatio * 100, 0)} %`, { tone: "green", sub: L("stator flux", "flux statorique"), warn: fluxRatio > 1.1 || fluxRatio < .9 }),
+      lgCell("C<sub>m</sub>", `${fixed(p.torque, 1)} N·m`, { sub: `C<sub>R</sub> = ${fixed(ufLoadTorque(uf.load, op.speed), 1)} N·m` }),
+      lgCell("g", fixed(p.slip, 3), { sub: `cos φ = ${fixed(p.cosPhi, 2)}` })
+    ].join("");
+  }
+
+  function ufUpdate() {
+    const f = Number(ufFreqInput.value);
+    const op = ufOperatingPoint(uf.law, f, uf.load);
+    document.querySelectorAll("[data-uf-law]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.ufLaw === uf.law)));
+    document.querySelectorAll("[data-uf-load]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.ufLoad === uf.load)));
+    ufReadouts(f, op);
+    ufMessage(f, op);
+    ufDrawTorque(f, op);
+    ufDrawCircuit(f, op);
+    ufDrawLaw(f, op);
+  }
+  ufFreqInput.addEventListener("input", ufUpdate);
+  document.querySelectorAll("[data-uf-law]").forEach(button => button.addEventListener("click", () => { uf.law = button.dataset.ufLaw; ufUpdate(); }));
+  document.querySelectorAll("[data-uf-load]").forEach(button => button.addEventListener("click", () => { uf.load = button.dataset.ufLoad; ufUpdate(); }));
+  document.querySelector("#ufFamily").addEventListener("change", event => { uf.family = event.target.checked; ufUpdate(); });
+
+  // ---------- S4 · tab 03: inverter sizing, bars to scale and no values ----------
+  // Rated point, steady state, inverter losses neglected: I_S = P/(3·V_S·cos φ·η), switch current = √2·I_S,
+  // switch voltage = E, I_dc = P/(η·E), m_a = 2√2·V_S/E. Only bars are shown, on purpose: the numbers are for the TD.
+  const szInputs = { p: document.querySelector("#szP"), v: document.querySelector("#szV"), cos: document.querySelector("#szCos"), eta: document.querySelector("#szEta"), e: document.querySelector("#szE") };
+  // Reference: the machine of the TP model, rounded to the slider steps (P ≈ 5.0 kW, cos φ ≈ 0.77, η ≈ 0.88).
+  const szMachine = {
+    p: Math.round(imNominal.torque * im.Nn * Math.PI / 30 / 50) * 50,
+    v: im.Vn,
+    cos: Math.round(imNominal.cosPhi * 100) / 100,
+    eta: Math.round(imNominal.torque * im.Nn * Math.PI / 30 / (3 * im.Vn * imNominal.Is * imNominal.cosPhi) * 100) / 100,
+    e: im.E
+  };
+  const szFloor = { p: 0, v: 20, cos: .1, eta: .1, e: 40 };
+  const szScale = { current: 40, voltage: 1200, ma: 2 };
+  let szReference = { ...szMachine };
+  const szRead = () => Object.fromEntries(Object.entries(szInputs).map(([key, input]) => [key, Math.max(szFloor[key], Number(input.value))]));
+  function szCompute(values) {
+    const phase = values.p / (3 * values.v * values.cos * values.eta);
+    return { is: phase, ik: Math.SQRT2 * phase, idc: values.p / (values.eta * values.e), vk: values.e, ma: 2 * Math.SQRT2 * values.v / values.e };
+  }
+  const szBars = () => [
+    { group: L("Currents · same scale", "Courants · même échelle"), items: [
+      { key: "is", scale: "current", kind: "current", label: L("Phase current I<sub>S</sub> (rms)", "Courant de phase I<sub>S</sub> (efficace)") },
+      { key: "ik", scale: "current", kind: "current", label: L("Switch current rating", "Calibre en courant des interrupteurs") },
+      { key: "idc", scale: "current", kind: "current", label: L("DC bus current I<sub>dc</sub> (average)", "Courant du bus continu I<sub>dc</sub> (moyen)") }
+    ] },
+    { group: L("Voltage", "Tension"), items: [
+      { key: "vk", scale: "voltage", kind: "voltage", label: L("Switch voltage rating", "Calibre en tension des interrupteurs") }
+    ] },
+    { group: LF('Modulation at <span class="sym">f<sub>Sn</sub></span>', 'Modulation à <span class="sym">f<sub>Sn</sub></span>'), items: [
+      { key: "ma", scale: "ma", kind: "ma", label: L("Amplitude ratio m<sub>a</sub> needed", "Rapport d’amplitude m<sub>a</sub> nécessaire") }
+    ] }
+  ];
+  function szBuild() {
+    const linear = 1 / szScale.ma * 100, injection = 2 / Math.sqrt(3) / szScale.ma * 100;
+    document.querySelector("#szBars").innerHTML = szBars().map(group => `<div class="sz-group"><div class="sz-group-label">${group.group}</div>${group.items.map(item => {
+      const zones = item.kind === "ma" ? `<span class="sz-zone z1" style="left:0;width:${linear}%"></span><span class="sz-zone z2" style="left:${linear}%;width:${injection - linear}%"></span><span class="sz-zone z3" style="left:${injection}%;right:0"></span>` : "";
+      const fill = item.kind === "ma" ? `<span class="sz-marker" data-sz-fill="${item.key}"></span>` : `<span class="sz-fill ${item.kind}" data-sz-fill="${item.key}"></span>`;
+      const labels = item.kind === "ma" ? `<div class="sz-zone-labels" aria-hidden="true"><span style="left:${linear / 2}%">${L("sine PWM", "MLI sinus")}</span><span style="left:${(linear + injection) / 2}%">+ H3</span><span style="left:${(injection + 100) / 2}%">${L("overmodulation", "surmodulation")}</span></div><div class="sz-verdict" id="szVerdict" aria-live="polite"></div>` : "";
+      return `<div class="sz-bar"><div class="sz-bar-label">${item.label}</div><div class="sz-track" role="img" data-sz-track="${item.key}">${zones}${fill}<span class="sz-ref" data-sz-ref="${item.key}"></span><span class="sz-over" data-sz-over="${item.key}" hidden>▶</span></div>${labels}</div>`;
+    }).join("")}</div>`).join("");
+    Object.entries(szInputs).forEach(([key, input]) => {
+      const mark = input.parentElement.querySelector(".sz-mark");
+      if (mark) mark.dataset.key = key;
+    });
+  }
+  function szUpdate() {
+    const values = szRead(), now = szCompute(values), reference = szCompute(szReference);
+    const words = ratio => ratio > 1.03 ? L("longer than the reference", "plus longue que la référence") : ratio < .97 ? L("shorter than the reference", "plus courte que la référence") : L("about the same as the reference", "à peu près comme la référence");
+    szBars().forEach(group => group.items.forEach(item => {
+      const full = szScale[item.scale];
+      const share = clamp(now[item.key] / full, 0, 1), referenceShare = clamp(reference[item.key] / full, 0, 1);
+      const fill = document.querySelector(`[data-sz-fill="${item.key}"]`);
+      if (item.kind === "ma") fill.style.left = `${share * 100}%`; else fill.style.width = `${share * 100}%`;
+      document.querySelector(`[data-sz-ref="${item.key}"]`).style.left = `${referenceShare * 100}%`;
+      document.querySelector(`[data-sz-over="${item.key}"]`).hidden = now[item.key] <= full;
+      const track = document.querySelector(`[data-sz-track="${item.key}"]`);
+      track.setAttribute("aria-label", `${item.label.replace(/<[^>]+>/g, "")}: ${words(reference[item.key] > 0 ? now[item.key] / reference[item.key] : 1)}`);
+    }));
+    // Within 1 % of the injection limit counts as "at the limit": the 230 V machine on E = 560 V needs m_a = 1.16,
+    // and the inverter gives E/√6 = 229 V, 0.6 % less, which a drive accepts.
+    const ma = now.ma, limit = 2 / Math.sqrt(3);
+    const zone = ma <= 1 ? "ok" : ma <= limit + 1e-9 ? "warn" : ma <= limit * 1.01 ? "edge" : "bad";
+    document.querySelector("#szVerdict").textContent = {
+      ok: L("Sine PWM is enough.", "La MLI sinus suffit."),
+      warn: LF("Third-harmonic injection is needed.", "Il faut l’injection d’harmonique 3."),
+      edge: LF("Third-harmonic injection, right at its limit.", "Injection d’harmonique 3, tout juste à sa limite."),
+      bad: LF("Beyond third-harmonic injection: overmodulation, the inverter cannot give this voltage without distortion.", "Au-delà de l’injection d’harmonique 3 : surmodulation, l’onduleur ne peut pas fournir cette tension sans distorsion.")
+    }[zone];
+    document.querySelector("#szVerdict").className = `sz-verdict ${zone === "edge" ? "warn" : zone}`;
+    Object.entries(szInputs).forEach(([key, input]) => {
+      const mark = input.parentElement.querySelector(".sz-mark");
+      const share = clamp(szReference[key] / Number(input.max), 0, 1);
+      // The thumb centre travels from 8 px to (width − 8 px).
+      if (mark) mark.style.left = `calc(${share} * (100% - 16px) + 8px)`;
+    });
+  }
+  function szSet(values) {
+    Object.entries(szInputs).forEach(([key, input]) => { input.value = String(values[key]); });
+  }
+  Object.values(szInputs).forEach(input => input.addEventListener("input", szUpdate));
+  document.querySelector("#szReset").addEventListener("click", () => {
+    szReference = { ...szMachine };
+    szSet(szMachine);
+    szUpdate();
+  });
+  document.querySelector("#szKeep").addEventListener("click", () => {
+    szReference = szRead();
+    szUpdate();
+  });
+  szBuild();
+  szSet(szMachine);
+
+  // ---------- S1 · tab 04: three-leg game, six-step control played by three students ----------
+  // Each player drives one leg: button held = upper switch closed, released = lower switch closed (complementary).
+  // Together they must play six-step: each leg 180° up and 180° down, B 120° after A, C 120° after B.
+  // One period on screen stands for 20 ms of circuit (50 Hz). Balanced star RL load, as in tab 03.
+  // Inputs: joysticks through the Gamepad API (USB or Bluetooth), keys 1, 5, 9, or the hold buttons on the screen.
+  const tl = {
+    bus: 400, resistance: 10, inductance: .05, circuitPeriod: .02, periods: 3, start: -180, tolerance: .3,
+    names: ["A", "B", "C"], colors: ["#e36a42", "#2874a5", "#b7861d"], keys: ["Digit1", "Digit5", "Digit9"], keyLabels: ["1", "5", "9"],
+    level: 1, beat: true, running: false, started: false, finished: false, visible: false,
+    theta: -180, frame: 0, last: 0, history: [], currents: [0, 0, 0], states: [0, 0, 0],
+    bindings: [null, null, null], waiting: null, seen: new Set(), padNames: {}, keyHeld: [false, false, false], screenHeld: [false, false, false],
+    matched: 0, counted: 0, audio: null, renderKey: "", analysis: null
+  };
+  const tlPeriods = [24, 16, 12, 9, 6, 4.5, 3];
+  const tlSpeedInput = document.querySelector("#tlSpeed");
+  const tlPeriodOf = () => tlPeriods[Number(tlSpeedInput.value)];
+  const tlIdeal = (leg, theta) => ((((theta - 120 * leg) % 360) + 360) % 360) < 180 ? 1 : 0;
+  const tlIdealStates = theta => [0, 1, 2].map(leg => tlIdeal(leg, theta));
+  const tlPhaseOf = states => (2 * states[0] - states[1] - states[2]) / 3;            // v_AN in units of E
+  // Switch that turns on at each 60° beat: T1 A↑, T2 C↓, T3 B↑, T4 A↓, T5 C↑, T6 B↓.
+  const tlFiring = ["T1 · A↑", "T2 · C↓", "T3 · B↑", "T4 · A↓", "T5 · C↑", "T6 · B↓"];
+  const tlMod = (value, base) => ((value % base) + base) % base;
+
+  // ----- inputs -----
+  function tlPads() {
+    try { return navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; } catch (error) { return []; }
+  }
+  const tlPadHigh = pad => pad.buttons.some(button => button.pressed || button.value > .5) || (pad.axes.length > 1 && pad.axes[1] < -.5);
+  const tlPadName = id => (id || "").split("(")[0].trim().slice(0, 30) || L("joystick", "manette");
+  function tlBind(leg, index) {
+    tl.bindings = tl.bindings.map(bound => bound === index ? null : bound);
+    tl.bindings[leg] = index;
+  }
+  function tlReadInputs() {
+    const pads = tlPads();
+    pads.forEach(pad => {
+      tl.padNames[pad.index] = pad.id;
+      if (tl.waiting !== null && tlPadHigh(pad)) {
+        tlBind(tl.waiting, pad.index);
+        tl.waiting = null;
+      }
+      if (!tl.seen.has(pad.index)) {
+        tl.seen.add(pad.index);
+        const free = tl.bindings.indexOf(null);
+        if (!tl.bindings.includes(pad.index) && free >= 0) tl.bindings[free] = pad.index;
+      }
+    });
+    tl.states = [0, 1, 2].map(leg => {
+      const index = tl.bindings[leg];
+      const pad = index === null ? null : pads.find(item => item.index === index);
+      return (pad && tlPadHigh(pad)) || tl.keyHeld[leg] || tl.screenHeld[leg] ? 1 : 0;
+    });
+  }
+
+  // ----- sound: a short beep on every 60° beat, higher at the start of each period -----
+  function tlBeep(strong) {
+    if (!tl.beat) return;
+    try {
+      tl.audio = tl.audio || new (window.AudioContext || window.webkitAudioContext)();
+      const context = tl.audio, oscillator = context.createOscillator(), gain = context.createGain();
+      oscillator.frequency.value = strong ? 990 : 660;
+      gain.gain.setValueAtTime(.2, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .12);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + .13);
+    } catch (error) { /* no audio available */ }
+  }
+
+  // ----- simulation -----
+  function tlAdvance(realDt) {
+    const period = tlPeriodOf();
+    const step = Math.min(realDt / period * 360, tl.periods * 360 - tl.theta);
+    if (step <= 0) return;
+    const circuitDt = step / 360 * tl.circuitPeriod;
+    // RL star load, N not connected: v_kN = v_k0 − v_N0, exact over the step (voltages constant during a frame).
+    const leg = tl.states.map(state => (state ? .5 : -.5) * tl.bus);
+    const neutral = (leg[0] + leg[1] + leg[2]) / 3;
+    const decay = Math.exp(-tl.resistance * circuitDt / tl.inductance);
+    tl.currents = tl.currents.map((current, index) => {
+      const target = (leg[index] - neutral) / tl.resistance;
+      return target + (current - target) * decay;
+    });
+    const before = tl.theta;
+    tl.theta += step;
+    if (tl.theta > 0) {
+      const from = Math.max(before, 0), width = tl.theta - from;
+      const ideal = tlIdealStates((from + tl.theta) / 2);
+      tl.matched += width * tl.states.filter((state, index) => state === ideal[index]).length / 3;
+      tl.counted += width;
+    }
+    if (Math.floor(tl.theta / 60) > Math.floor(before / 60)) tlBeep(tlMod(Math.floor(tl.theta / 60), 6) === 0);
+    tl.history.push({ theta: tl.theta, states: tl.states.slice(), currents: tl.currents.slice() });
+    if (tl.theta >= tl.periods * 360 - 1e-9) tlFinish();
+  }
+
+  function tlStart() {
+    if (tl.finished) tlReset();
+    if (tl.running) return tlPause();
+    if (!tl.started) {
+      tl.theta = tl.start;
+      tl.history = [{ theta: tl.theta, states: tl.states.slice(), currents: [0, 0, 0] }];
+      tl.currents = [0, 0, 0];
+      tl.matched = tl.counted = 0;
+      tl.started = true;
+      tlBeep(false);
+    }
+    tl.running = true;
+    tl.last = 0;
+    document.querySelector("#tlResult").hidden = true;
+    tlRender(true);
+  }
+  function tlPause() {
+    if (!tl.running) return;
+    tl.running = false;
+    tlRender(true);
+  }
+  function tlReset() {
+    Object.assign(tl, { running: false, started: false, finished: false, theta: tl.start, history: [], currents: [0, 0, 0], matched: 0, counted: 0, analysis: null });
+    document.querySelector("#tlResult").hidden = true;
+    tlRender(true);
+  }
+  function tlFinish() {
+    tl.running = false;
+    tl.finished = true;
+    tl.theta = tl.periods * 360;
+    tl.analysis = tlAnalyse();
+    tlShowResult(tl.analysis);
+    tlRender(true);
+  }
+
+  // ----- drawing: scope with the three legs, v_AN and the currents -----
+  const tlScope = { left: 82, right: 985, legTops: [34, 78, 122], legHeight: 34, vTop: 176, vBottom: 276, iTop: 304, iBottom: 414, span: 540, future: 180, ampRange: 20 };
+  function tlDrawScope() {
+    const svg = document.querySelector("#tlScope"), g = tlScope;
+    const view = { start: tl.theta - (g.span - g.future), end: tl.theta + g.future };
+    const x = theta => g.left + (theta - view.start) / g.span * (g.right - g.left);
+    const nowX = x(tl.theta);
+    const yLeg = (leg, state) => g.legTops[leg] + (state ? 6 : g.legHeight - 6);
+    const yV = value => g.vTop + (.8 - value) / 1.6 * (g.vBottom - g.vTop);
+    const yI = value => g.iTop + (g.ampRange - clamp(value, -g.ampRange, g.ampRange)) / (2 * g.ampRange) * (g.iBottom - g.iTop);
+    const text = (px, py, content, extra = {}) => svg.append(svgRich(px, py, content, { fill: "#65736d", "font-size": "10", ...extra }));
+    svg.replaceChildren();
+    svg.append(makeSvg("rect", { x: nowX, y: 22, width: g.right - nowX, height: g.iBottom - 18, fill: "#f1f5f2" }));
+    // Beats every 60°.
+    for (let beat = Math.ceil(view.start / 60); beat * 60 <= view.end; beat++) {
+      const px = x(beat * 60), periodStart = beat >= 0 && beat % 6 === 0;
+      svg.append(makeSvg("line", { x1: px, y1: 22, x2: px, y2: g.iBottom, stroke: periodStart ? "#98a69e" : "#dce4df", "stroke-width": periodStart ? "1.4" : "1" }));
+      let label;
+      if (beat < -3) label = "";
+      else if (beat < 0) label = String(-beat);
+      else if (tl.level === 1) label = `${beat === 0 ? "GO · " : ""}${tlFiring[beat % 6]}`;
+      else label = beat === 0 ? "GO" : String(beat % 6 + 1);
+      text(px > g.right - 60 ? g.right : px, 15, label, { "text-anchor": px > g.right - 60 ? "end" : "middle", fill: beat === 0 ? "#14836b" : "#65736d", "font-size": "10", "font-weight": beat <= 0 || tl.level === 1 ? "700" : "400" });
+    }
+    // Lanes.
+    [0, 1, 2].forEach(leg => {
+      const top = g.legTops[leg];
+      svg.append(makeSvg("rect", { x: g.left, y: top, width: g.right - g.left, height: g.legHeight, fill: "none", stroke: "#dce4df" }));
+      svg.append(svgRich(12, top + 22, `v_{${tl.names[leg]}0}`, { fill: tl.colors[leg], "font-size": "13", "font-weight": "700" }));
+      text(g.left - 6, top + 10, "+", { "text-anchor": "end", "font-size": "11" });
+      text(g.left - 6, top + g.legHeight - 3, "−", { "text-anchor": "end", "font-size": "11" });
+      if (tl.level === 1) {
+        // Target: the six-step state of this leg, ahead and behind.
+        for (let m = Math.floor((view.start - 120 * leg - 180) / 360); 120 * leg + 360 * m <= view.end; m++) {
+          const a = Math.max(view.start, 120 * leg + 360 * m), b = Math.min(view.end, 120 * leg + 180 + 360 * m);
+          if (b > a) svg.append(makeSvg("rect", { x: x(a), y: top + 3, width: x(b) - x(a), height: g.legHeight - 6, fill: tl.colors[leg], opacity: ".16" }));
+        }
+      }
+    });
+    svg.append(makeSvg("rect", { x: g.left, y: g.vTop, width: g.right - g.left, height: g.vBottom - g.vTop, fill: "none", stroke: "#dce4df" }));
+    [2 / 3, 1 / 3, 0, -1 / 3, -2 / 3].forEach(value => {
+      svg.append(makeSvg("line", { x1: g.left, y1: yV(value), x2: g.right, y2: yV(value), stroke: value ? "#eef2ef" : "#aebbb4", "stroke-width": "1" }));
+      if (value) text(g.left - 6, yV(value) + 3, sixStepSymbol(value), { "text-anchor": "end", "font-size": "9" });
+    });
+    svg.append(svgRich(12, (g.vTop + g.vBottom) / 2 + 5, "v_{AN}", { fill: "#e36a42", "font-size": "13", "font-weight": "700" }));
+    svg.append(makeSvg("rect", { x: g.left, y: g.iTop, width: g.right - g.left, height: g.iBottom - g.iTop, fill: "none", stroke: "#dce4df" }));
+    [-20, -10, 0, 10, 20].forEach(value => {
+      svg.append(makeSvg("line", { x1: g.left, y1: yI(value), x2: g.right, y2: yI(value), stroke: value ? "#eef2ef" : "#aebbb4", "stroke-width": "1" }));
+      text(g.left - 6, yI(value) + 3, `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} A`, { "text-anchor": "end", "font-size": "9" });
+    });
+    text(12, (g.iTop + g.iBottom) / 2 + 5, "i", { fill: "#17231f", "font-size": "13", "font-weight": "700" });
+    if (tl.level === 1) {
+      // Ideal staircase: the state changes exactly on the beats.
+      let ideal = "";
+      for (let sector = Math.floor(view.start / 60); sector * 60 < view.end; sector++) {
+        const a = Math.max(view.start, sector * 60), b = Math.min(view.end, sector * 60 + 60);
+        const y = yV(tlPhaseOf(tlIdealStates(sector * 60 + 30))).toFixed(1);
+        ideal += `${ideal ? "L" : "M"} ${x(a).toFixed(1)} ${y} L ${x(b).toFixed(1)} ${y} `;
+      }
+      svg.append(makeSvg("path", { d: ideal, fill: "none", stroke: "#17231f", "stroke-width": "1.4", "stroke-dasharray": "5 4", opacity: ".6" }));
+    }
+    // What the players produced.
+    const samples = tl.history.filter(sample => sample.theta >= view.start - 2);
+    if (samples.length) {
+      const step = valueOf => samples.map((sample, index) => `${index ? `H ${x(sample.theta).toFixed(1)} V` : `M ${x(Math.max(view.start, sample.theta)).toFixed(1)}`} ${valueOf(sample).toFixed(1)}`).join(" ");
+      [0, 1, 2].forEach(leg => svg.append(makeSvg("path", { d: step(sample => yLeg(leg, sample.states[leg])), fill: "none", stroke: tl.colors[leg], "stroke-width": "2.6" })));
+      svg.append(makeSvg("path", { d: step(sample => yV(tlPhaseOf(sample.states))), fill: "none", stroke: "#e36a42", "stroke-width": "2.4" }));
+      [0, 1, 2].forEach(leg => svg.append(makeSvg("path", { d: samples.map((sample, index) => `${index ? "L" : "M"} ${x(Math.max(view.start, sample.theta)).toFixed(1)} ${yI(sample.currents[leg]).toFixed(1)}`).join(" "), fill: "none", stroke: tl.colors[leg], "stroke-width": "2" })));
+    }
+    // Now.
+    svg.append(makeSvg("line", { x1: nowX, y1: 22, x2: nowX, y2: g.iBottom + 4, stroke: "#14836b", "stroke-width": "2" }));
+    [0, 1, 2].forEach(leg => svg.append(makeSvg("circle", { cx: nowX, cy: yLeg(leg, tl.states[leg]), r: "5", fill: tl.colors[leg], stroke: "#f9fbf9", "stroke-width": "1.5" })));
+    text(nowX, g.iBottom + 18, L("now", "maintenant"), { "text-anchor": "middle", fill: "#14836b", "font-weight": "700" });
+    text(g.right, g.iBottom + 18, L(`1 period = 20 ms of circuit = ${tlPeriodOf()} s here`, `1 période = 20 ms du circuit = ${tlPeriodOf()} s ici`), { "text-anchor": "end", "font-size": "9" });
+    // Countdown.
+    let big = "";
+    if (!tl.started) big = L("READY", "PRÊTS");
+    else if (tl.theta < 0) big = String(Math.ceil(-tl.theta / 60));
+    else if (tl.theta < 45) big = "GO!";
+    if (big) svg.append(makeSvg("text", { x: (g.left + nowX) / 2, y: g.vTop + 66, "text-anchor": "middle", fill: "#14836b", "font-size": "44", "font-weight": "700", opacity: ".9", ...lgHalo }, big));
+  }
+
+  // ----- drawing: inverter with the live switches, and the star load -----
+  function tlDrawCircuit() {
+    const svg = document.querySelector("#tlCircuit");
+    const railTop = 40, railBottom = 320, busX = 70, nodeY = 180, legXs = [170, 290, 410], ink = "#17231f";
+    const legVolts = tl.states.map(state => state ? .5 : -.5), neutral = (legVolts[0] + legVolts[1] + legVolts[2]) / 3;
+    svg.replaceChildren();
+    svg.append(makeSvg("line", { x1: busX, y1: railTop, x2: 470, y2: railTop, stroke: ink, "stroke-width": "2" }));
+    svg.append(makeSvg("line", { x1: busX, y1: railBottom, x2: 470, y2: railBottom, stroke: ink, "stroke-width": "2" }));
+    [[railTop, 100], [112, 248], [260, railBottom]].forEach(([y1, y2]) => svg.append(makeSvg("line", { x1: busX, y1, x2: busX, y2, stroke: ink, "stroke-width": "1.5" })));
+    [100, 112, 248, 260].forEach(y => svg.append(makeSvg("line", { x1: busX - 17, y1: y, x2: busX + 17, y2: y, stroke: ink, "stroke-width": "2" })));
+    svg.append(makeSvg("text", { x: busX + 24, y: 110, fill: "#65736d", "font-size": "11" }, "E/2"));
+    svg.append(makeSvg("text", { x: busX + 24, y: 258, fill: "#65736d", "font-size": "11" }, "E/2"));
+    svg.append(makeSvg("circle", { cx: busX, cy: nodeY, r: "4.5", fill: ink }));
+    svg.append(makeSvg("text", { x: busX - 14, y: nodeY + 4, "text-anchor": "end", fill: ink, "font-size": "13", "font-weight": "700" }, "0"));
+    svg.append(makeSvg("text", { x: busX - 30, y: 150, "text-anchor": "middle", fill: ink, "font-size": "12", "font-weight": "700", transform: `rotate(-90 ${busX - 30} 150)` }, `E = ${tl.bus} V`));
+    legXs.forEach((x, leg) => {
+      const upperOn = tl.states[leg] === 1;
+      const drawSwitch = (name, on, y) => {
+        svg.append(makeSvg("rect", { x: x - 40, y, width: 80, height: 54, fill: on ? "#d9eee7" : "#f9fbf9", stroke: on ? "#14836b" : "#98a69e", "stroke-width": on ? "2" : "1.3" }));
+        svg.append(makeSvg("line", { x1: x - 22, y1: y + 8, x2: x - 22, y2: y + 21, stroke: ink, "stroke-width": "1.5" }));
+        svg.append(makeSvg("line", { x1: x - 22, y1: y + 33, x2: x - 22, y2: y + 46, stroke: ink, "stroke-width": "1.5" }));
+        if (on) svg.append(makeSvg("line", { x1: x - 22, y1: y + 21, x2: x - 22, y2: y + 33, stroke: "#14836b", "stroke-width": "2.5" }));
+        else svg.append(makeSvg("line", { x1: x - 27, y1: y + 33, x2: x - 17, y2: y + 21, stroke: ink, "stroke-width": "1.5" }));
+        svg.append(makeSvg("text", { x: x - 6, y: y + 23, fill: ink, "font-size": "12", "font-weight": "700" }, name));
+        svg.append(makeSvg("text", { x: x - 6, y: y + 40, fill: on ? "#14836b" : "#65736d", "font-size": "10", "font-weight": "700" }, on ? "ON" : "OFF"));
+      };
+      svg.append(makeSvg("line", { x1: x, y1: railTop, x2: x, y2: 62, stroke: ink, "stroke-width": "1.5" }));
+      drawSwitch(switchNames[leg][0], upperOn, 62);
+      svg.append(makeSvg("line", { x1: x, y1: 116, x2: x, y2: 244, stroke: ink, "stroke-width": "1.5" }));
+      drawSwitch(switchNames[leg][1], !upperOn, 244);
+      svg.append(makeSvg("line", { x1: x, y1: 298, x2: x, y2: railBottom, stroke: ink, "stroke-width": "1.5" }));
+      svg.append(makeSvg("line", { x1: x, y1: nodeY, x2: x + 46, y2: nodeY, stroke: ink, "stroke-width": "1.5" }));
+      svg.append(makeSvg("circle", { cx: x, cy: nodeY, r: "5", fill: tl.colors[leg] }));
+      svg.append(makeSvg("text", { x: x + 50, y: nodeY + 5, fill: tl.colors[leg], "font-size": "14", "font-weight": "700" }, tl.names[leg]));
+      svg.append(svgRich(x + 6, nodeY + 26, `v_{${tl.names[leg]}0} = ${sixStepSymbol(legVolts[leg])}`, { fill: tl.colors[leg], "font-size": "11", "font-weight": "700" }));
+    });
+    // Balanced star RL load.
+    const center = { x: 715, y: 196 };
+    [90, 210, 330].forEach((angle, leg) => {
+      const radians = angle * Math.PI / 180;
+      const end = { x: center.x + 138 * Math.cos(radians), y: center.y - 138 * Math.sin(radians) };
+      const middle = { x: (center.x + end.x) / 2, y: (center.y + end.y) / 2 };
+      svg.append(makeSvg("line", { x1: center.x, y1: center.y, x2: end.x, y2: end.y, stroke: ink, "stroke-width": "1.5" }));
+      svg.append(makeSvg("rect", { x: middle.x - 13, y: middle.y - 28, width: 26, height: 56, fill: "#f9fbf9", stroke: tl.colors[leg], "stroke-width": "2", transform: `rotate(${90 - angle} ${middle.x} ${middle.y})` }));
+      svg.append(makeSvg("text", { x: middle.x, y: middle.y + 4, "text-anchor": "middle", fill: ink, "font-size": "9", "font-weight": "700" }, "RL"));
+      svg.append(makeSvg("circle", { cx: end.x, cy: end.y, r: "5", fill: "#f9fbf9", stroke: tl.colors[leg], "stroke-width": "2" }));
+      const labelOffset = leg === 0 ? { x: 0, y: -12 } : { x: Math.cos(radians) * 16, y: -Math.sin(radians) * 16 + 4 };
+      svg.append(makeSvg("text", { x: end.x + labelOffset.x, y: end.y + labelOffset.y, "text-anchor": "middle", fill: tl.colors[leg], "font-size": "14", "font-weight": "700" }, tl.names[leg]));
+      const labelAt = [{ x: middle.x + 24, y: middle.y + 4, anchor: "start" }, { x: middle.x - 18, y: middle.y - 26, anchor: "end" }, { x: middle.x + 18, y: middle.y - 26, anchor: "start" }][leg];
+      const current = tl.currents[leg];
+      svg.append(svgRich(labelAt.x, labelAt.y, `i_{${tl.names[leg]}} = ${current >= 0 ? "+" : "−"}${fixed(Math.abs(current), 1)} A`, { "text-anchor": labelAt.anchor, fill: tl.colors[leg], "font-size": "11", "font-weight": "700" }));
+    });
+    svg.append(makeSvg("circle", { cx: center.x, cy: center.y, r: "5", fill: "#7a5ea8" }));
+    svg.append(makeSvg("text", { x: center.x - 14, y: center.y + 4, "text-anchor": "end", fill: "#7a5ea8", "font-size": "14", "font-weight": "700" }, "N"));
+    svg.append(svgRich(center.x, center.y + 60, `v_{AN} = ${sixStepSymbol(tlPhaseOf(tl.states))}`, { "text-anchor": "middle", fill: "#e36a42", "font-size": "11", "font-weight": "700" }));
+    const on = tl.states.map((state, leg) => switchNames[leg][state ? 0 : 1]).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+    document.querySelector("#tlCircuitState").textContent = `${L("STATE", "ÉTAT")} ${tl.states.join("")} · ${on.join(" ")}`;
+  }
+
+  // ----- drawing: the beat dial (one turn = one period, one sector = 60°) -----
+  function tlDrawDial() {
+    const svg = document.querySelector("#tlDial");
+    const cx = 190, cy = 150, radius = 100;
+    const point = (angle, r) => ({ x: cx + r * Math.sin(angle * Math.PI / 180), y: cy - r * Math.cos(angle * Math.PI / 180) });
+    const angle = tlMod(tl.theta, 360), sector = Math.floor(angle / 60);
+    svg.replaceChildren();
+    for (let index = 0; index < 6; index++) {
+      const a = point(index * 60, radius), b = point(index * 60 + 60, radius);
+      const current = index === sector && tl.started;
+      svg.append(makeSvg("path", { d: `M ${cx} ${cy} L ${a.x.toFixed(1)} ${a.y.toFixed(1)} A ${radius} ${radius} 0 0 1 ${b.x.toFixed(1)} ${b.y.toFixed(1)} Z`, fill: current ? "#d9eee7" : "#f7faf7", stroke: "#cbd5cf", "stroke-width": "1" }));
+      const inside = point(index * 60 + 30, radius * .66);
+      svg.append(makeSvg("text", { x: inside.x, y: inside.y + 4, "text-anchor": "middle", fill: current ? "#14836b" : "#65736d", "font-size": tl.level === 1 ? "12" : "14", "font-weight": "700" }, tl.level === 1 ? tlIdealStates(index * 60 + 30).join("") : String(index + 1)));
+      const outside = point(index * 60, radius + 20);
+      svg.append(makeSvg("text", { x: outside.x, y: outside.y + 4, "text-anchor": "middle", fill: "#17231f", "font-size": "10", "font-weight": "700" }, tl.level === 1 ? tlFiring[index] : "?"));
+    }
+    const tip = point(angle, radius - 6);
+    svg.append(makeSvg("line", { x1: cx, y1: cy, x2: tip.x, y2: tip.y, stroke: "#e36a42", "stroke-width": "3", "stroke-linecap": "round" }));
+    svg.append(makeSvg("circle", { cx, cy, r: "28", fill: "#f9fbf9", stroke: "#17231f", "stroke-width": "1.2" }));
+    const ideal = tlIdealStates(tl.theta).join(""), produced = tl.states.join("");
+    const good = tl.level === 1 ? produced === ideal : null;
+    svg.append(makeSvg("text", { x: cx, y: cy + 6, "text-anchor": "middle", fill: good === null ? "#17231f" : good ? "#14836b" : "#c84e4e", "font-size": "17", "font-weight": "700", "letter-spacing": "2" }, produced));
+  }
+
+  // ----- players and side panel -----
+  function tlBuildPlayers() {
+    document.querySelector("#tlPlayers").innerHTML = [0, 1, 2].map(leg => `<div class="tl-player" style="--c:${tl.colors[leg]}">
+      <div class="tl-player-head"><span>${L("Leg", "Bras")} ${tl.names[leg]}</span><span class="tl-player-pair">${switchNames[leg][0]} / ${switchNames[leg][1]}</span></div>
+      <div class="tl-player-state" data-tl-state="${leg}"></div>
+      <div class="tl-player-source" data-tl-source="${leg}"></div>
+      <div class="tl-player-actions"><button class="game-action secondary" type="button" data-tl-assign="${leg}"></button><button class="tl-hold" type="button" data-tl-hold="${leg}" aria-pressed="false">${L("Hold", "Maintenir")} · ${tl.keyLabels[leg]}</button></div>
+    </div>`).join("");
+    document.querySelectorAll("[data-tl-assign]").forEach(button => button.addEventListener("click", () => {
+      const leg = Number(button.dataset.tlAssign);
+      tl.waiting = tl.waiting === leg ? null : leg;
+      tlRender(true);
+    }));
+    document.querySelectorAll("[data-tl-hold]").forEach(button => {
+      const leg = Number(button.dataset.tlHold);
+      const set = held => { tl.screenHeld[leg] = held; button.setAttribute("aria-pressed", String(held)); };
+      button.addEventListener("pointerdown", event => { event.preventDefault(); try { button.setPointerCapture(event.pointerId); } catch (error) { /* not capturable */ } set(true); });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => button.addEventListener(type, () => set(false)));
+    });
+  }
+  function tlRenderPlayers() {
+    [0, 1, 2].forEach(leg => {
+      const up = tl.states[leg] === 1;
+      const state = document.querySelector(`[data-tl-state="${leg}"]`);
+      state.innerHTML = `${up ? "+E/2" : "−E/2"} <small>${switchNames[leg][up ? 0 : 1]} ${L("on", "passant")}</small>`;
+      state.classList.toggle("up", up);
+      const index = tl.bindings[leg];
+      document.querySelector(`[data-tl-source="${leg}"]`).textContent = tl.waiting === leg
+        ? LF(`Press a button on the joystick for leg ${tl.names[leg]}…`, `Appuyez sur un bouton de la manette du bras ${tl.names[leg]}…`)
+        : `${index === null ? L("No joystick", "Pas de manette") : `🎮 ${tlPadName(tl.padNames[index])}`} · ${L("key", "touche")} ${tl.keyLabels[leg]}`;
+      document.querySelector(`[data-tl-assign="${leg}"]`).textContent = tl.waiting === leg ? L("Cancel", "Annuler") : L("Assign a joystick", "Choisir la manette");
+    });
+  }
+  function tlRenderSide() {
+    const started = tl.started && !tl.finished;
+    const startButton = document.querySelector("#tlStart");
+    startButton.textContent = tl.running ? "❚❚ Pause" : started ? L("▶ Resume", "▶ Reprendre") : tl.finished ? L("▶ Play again", "▶ Rejouer") : L("▶ Start the round", "▶ Démarrer la manche");
+    tlSpeedInput.disabled = started;
+    document.querySelectorAll("[data-tl-level]").forEach(button => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.tlLevel) === tl.level));
+      button.disabled = started;
+    });
+    const period = tlPeriodOf();
+    document.querySelector("#tlSpeedOut").textContent = L(`${period} s per period · ${fixed(period / 6, 1)} s per beat`, `${period} s par période · ${fixed(period / 6, 1)} s par temps`);
+    document.querySelector("#tlRule").hidden = tl.level !== 2;
+    const periodNow = tl.theta < 0 ? L("countdown", "compte à rebours") : `${Math.min(tl.periods, Math.floor(tl.theta / 360) + 1)} / ${tl.periods}`;
+    document.querySelector("#tlReadout").innerHTML = [
+      lgCell(L("Period", "Période"), tl.started ? periodNow : "—", { sub: `${fixed(Math.max(0, tl.theta), 0)}°` }),
+      lgCell(L("In step", "En phase"), tl.counted > 0 ? `${fixed(tl.matched / tl.counted * 100, 0)} %` : "—", { tone: "green", sub: L("since GO", "depuis GO") })
+    ].join("");
+  }
+  function tlRender(force = false) {
+    const key = JSON.stringify([tl.theta, tl.states, tl.level, tl.bindings, tl.waiting, tl.running, tl.started, tl.finished, tlSpeedInput.value]);
+    if (!force && key === tl.renderKey && !tl.running) return;
+    tl.renderKey = key;
+    tlDrawScope();
+    tlDrawCircuit();
+    tlDrawDial();
+    tlRenderPlayers();
+    tlRenderSide();
+  }
+  function tlLoop(now) {
+    if (!tl.visible) return;
+    const realDt = tl.last ? Math.min((now - tl.last) / 1000, .1) : 0;
+    tl.last = now;
+    tlReadInputs();
+    if (tl.running) tlAdvance(realDt);
+    tlRender();
+    tl.frame = requestAnimationFrame(tlLoop);
+  }
+  function tlSetVisible(visible) {
+    if (visible === tl.visible) return;
+    tl.visible = visible;
+    cancelAnimationFrame(tl.frame);
+    if (visible) {
+      tl.last = 0;
+      tl.frame = requestAnimationFrame(tlLoop);
+    } else {
+      tlPause();
+      tl.keyHeld = [false, false, false];
+      tl.screenHeld = [false, false, false];
+    }
+  }
+
+  // ----- results -----
+  function tlAnalyse() {
+    const end = tl.periods * 360, count = end * 2, history = tl.history;
+    const grid = [];
+    let pointer = 0;
+    for (let index = 0; index < count; index++) {
+      const theta = (index + .5) / 2;
+      while (pointer < history.length - 1 && history[pointer].theta < theta) pointer++;
+      grid.push(history[pointer].states);
+    }
+    // Share of the time each leg is in its six-step state.
+    const legMatch = [0, 1, 2].map(leg => grid.filter((states, index) => states[leg] === tlIdeal(leg, (index + .5) / 2)).length / count);
+    // Spectrum of v_AN over the three periods (rank n = n cycles per period), THD from the RMS value.
+    const phase = grid.map(tlPhaseOf);
+    const mean = phase.reduce((sum, value) => sum + value, 0) / count;
+    const rms2 = phase.reduce((sum, value) => sum + value * value, 0) / count;
+    const ranks = Array.from({ length: 20 }, (_, n) => {
+      if (!n) return 0;
+      let re = 0, im2 = 0;
+      phase.forEach((value, index) => { const angle = n * (index + .5) / 2 * Math.PI / 180; re += value * Math.cos(angle); im2 += value * Math.sin(angle); });
+      return 2 * Math.hypot(re, im2) / count;
+    });
+    const fundamentalRms = ranks[1] / Math.SQRT2;
+    const thd = fundamentalRms > 1e-6 ? Math.sqrt(Math.max(0, rms2 - mean * mean - fundamentalRms ** 2)) / fundamentalRms * 100 : null;
+    // Timing of each switching: nearest switching of the same leg in the same direction, within ±90°.
+    const actual = [[], [], []];
+    for (let index = 1; index < history.length; index++) {
+      [0, 1, 2].forEach(leg => {
+        if (history[index].states[leg] !== history[index - 1].states[leg]) actual[leg].push({ theta: (history[index].theta + history[index - 1].theta) / 2, up: history[index].states[leg] === 1 });
+      });
+    }
+    const degreesPerSecond = 360 / tlPeriodOf();
+    const transitions = [];
+    for (let leg = 0; leg < 3; leg++) {
+      for (let m = -1; m < tl.periods; m++) {
+        [[120 * leg + 360 * m, true], [120 * leg + 180 + 360 * m, false]].forEach(([theta, up]) => {
+          if (theta < 0 || theta >= end) return;
+          const candidates = actual[leg].filter(item => item.up === up && Math.abs(item.theta - theta) <= 90);
+          const best = candidates.sort((a, b) => Math.abs(a.theta - theta) - Math.abs(b.theta - theta))[0];
+          transitions.push({ leg, theta, error: best ? best.theta - theta : null });
+        });
+      }
+    }
+    const hits = transitions.filter(item => item.error !== null && Math.abs(item.error) / degreesPerSecond <= tl.tolerance).length;
+    const errors = transitions.filter(item => item.error !== null).map(item => item.error);
+    const meanError = errors.length ? errors.reduce((sum, value) => sum + Math.abs(value), 0) / errors.length : null;
+    const legError = [0, 1, 2].map(leg => {
+      const list = transitions.filter(item => item.leg === leg && item.error !== null).map(item => item.error);
+      return list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : null;
+    });
+    return { grid, phase, ranks, thd, legMatch, match: (legMatch[0] + legMatch[1] + legMatch[2]) / 3, transitions, hits, meanError, legError, degreesPerSecond };
+  }
+
+  function tlShowResult(result) {
+    const match = result.match * 100;
+    const mood = match >= 92 ? "great" : match >= 75 ? "good" : "wobbly";
+    const face = document.querySelector("#tlResultFace");
+    face.classList.toggle("good", mood !== "wobbly");
+    face.classList.toggle("awkward", mood === "wobbly");
+    document.querySelector("#tlResultMouth").setAttribute("d", mood !== "wobbly" ? "M 35 70 Q 60 98 85 70" : "M 36 83 Q 47 68 59 81 T 84 78");
+    document.querySelector("#tlResultKicker").textContent = L(`Three-leg game / level ${tl.level} · ${tlPeriodOf()} s per period`, `Jeu des trois bras / niveau ${tl.level} · ${tlPeriodOf()} s par période`);
+    document.querySelector("#tlResultTitle").textContent = { great: LF("Perfect six-step!", "Six pas parfait !"), good: LF("Nice staircase!", "Bel escalier !"), wobbly: LF("That staircase wobbled!", "Cet escalier a tangué !") }[mood];
+    const worst = [0, 1, 2].reduce((a, b) => result.legMatch[b] < result.legMatch[a] ? b : a, 0);
+    const lines = [];
+    if (result.legMatch[worst] > .97) lines.push(LF("The three legs stayed in step.", "Les trois bras sont restés en phase."));
+    else {
+      const lag = result.legError[worst];
+      const timing = lag === null ? "" : Math.abs(lag) < 3 ? "" : lag > 0 ? L(`, ${fixed(lag / result.degreesPerSecond, 2)} s late on average`, `, en retard de ${fixed(lag / result.degreesPerSecond, 2)} s en moyenne`) : L(`, ${fixed(-lag / result.degreesPerSecond, 2)} s early on average`, `, en avance de ${fixed(-lag / result.degreesPerSecond, 2)} s en moyenne`);
+      lines.push(LF(`Leg ${tl.names[worst]} was the least in step: ${fixed(result.legMatch[worst] * 100, 0)} % of the time${timing}.`, `Le bras ${tl.names[worst]} était le moins en phase : ${fixed(result.legMatch[worst] * 100, 0)} % du temps${timing}.`));
+    }
+    const fundamental = result.ranks[1] || 1;
+    const triplen = Math.max(result.ranks[3], result.ranks[9], result.ranks[15]) / fundamental * 100;
+    const even = Math.max(...[2, 4, 6, 8, 10].map(n => result.ranks[n])) / fundamental * 100;
+    if (triplen > 2) lines.push(LF(`Multiples of 3 appear in v<sub>AN</sub> (up to ${fixed(triplen, 0)} % of the fundamental): the legs were not exactly 120° apart, so the phases were unbalanced.`, `Des multiples de 3 apparaissent dans v<sub>AN</sub> (jusqu’à ${fixed(triplen, 0)} % du fondamental) : les bras n’étaient pas exactement à 120°, donc les phases étaient déséquilibrées.`));
+    if (even > 2) lines.push(LF(`Even ranks appear (up to ${fixed(even, 0)} %): a leg did not stay exactly 180° up and 180° down.`, `Des rangs pairs apparaissent (jusqu’à ${fixed(even, 0)} %) : un bras n’est pas resté exactement 180° en haut et 180° en bas.`));
+    if (triplen <= 2 && even <= 2) lines.push(LF("The spectrum of v<sub>AN</sub> only has the ranks of six-step, 6k ± 1.", "Le spectre de v<sub>AN</sub> ne contient que les rangs du six pas, 6k ± 1."));
+    document.querySelector("#tlResultMessage").innerHTML = lines.join(" ");
+    document.querySelector("#tlResultMatch").textContent = `${fixed(match, 0)} %`;
+    document.querySelector("#tlResultHits").textContent = `${result.hits} / ${result.transitions.length}`;
+    document.querySelector("#tlResultError").textContent = result.meanError === null ? "—" : `${fixed(result.meanError, 0)}° · ${fixed(result.meanError / result.degreesPerSecond, 2)} s`;
+    document.querySelector("#tlResultThd").textContent = result.thd === null ? "—" : `${fixed(result.thd, 1)} %`;
+    document.querySelector("#tlResultHitsLabel").textContent = L(`Switchings on time (± ${tl.tolerance} s)`, `Commutations à l’heure (± ${tl.tolerance} s)`);
+    document.querySelector("#tlResult").hidden = false;
+    tlDrawResult(result);
+    document.querySelector("#closeTlResult").focus();
+  }
+  function tlCloseResult() {
+    document.querySelector("#tlResult").hidden = true;
+    document.querySelector("#tlStart").focus();
+  }
+
+  function tlDrawResult(result) {
+    const svg = document.querySelector("#tlResultPlot");
+    const left = 66, right = 600, vTop = 30, vBottom = 186, iTop = 222, iBottom = 340, end = tl.periods * 360;
+    const x = theta => left + theta / end * (right - left);
+    const yV = value => vTop + (.8 - value) / 1.6 * (vBottom - vTop);
+    const yI = value => iTop + (20 - clamp(value, -20, 20)) / 40 * (iBottom - iTop);
+    const text = (px, py, content, extra = {}) => svg.append(svgRich(px, py, content, { fill: "#65736d", "font-size": "10", ...extra }));
+    svg.replaceChildren();
+    [[vTop, vBottom], [iTop, iBottom]].forEach(([top, bottom]) => svg.append(makeSvg("rect", { x: left, y: top, width: right - left, height: bottom - top, fill: "none", stroke: "#dce4df" })));
+    [2 / 3, 1 / 3, -1 / 3, -2 / 3].forEach(value => text(left - 6, yV(value) + 3, sixStepSymbol(value), { "text-anchor": "end", "font-size": "9" }));
+    [-20, 0, 20].forEach(value => text(left - 6, yI(value) + 3, `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} A`, { "text-anchor": "end", "font-size": "9" }));
+    svg.append(makeSvg("line", { x1: left, y1: yV(0), x2: right, y2: yV(0), stroke: "#aebbb4" }));
+    svg.append(makeSvg("line", { x1: left, y1: yI(0), x2: right, y2: yI(0), stroke: "#aebbb4" }));
+    for (let m = 0; m <= tl.periods; m++) {
+      svg.append(makeSvg("line", { x1: x(360 * m), y1: vTop, x2: x(360 * m), y2: iBottom, stroke: "#cbd5cf" }));
+      if (m < tl.periods) text(x(360 * m + 180), iBottom + 16, L(`period ${m + 1}`, `période ${m + 1}`), { "text-anchor": "middle", "font-size": "9" });
+    }
+    let ideal = "";
+    for (let sector = 0; sector < end / 60; sector++) {
+      const y = yV(tlPhaseOf(tlIdealStates(sector * 60 + 30))).toFixed(1);
+      ideal += `${sector ? "L" : "M"} ${x(sector * 60).toFixed(1)} ${y} L ${x(sector * 60 + 60).toFixed(1)} ${y} `;
+    }
+    let produced = "";
+    result.phase.forEach((value, index) => { produced += `${index ? "L" : "M"} ${x(index / 2).toFixed(1)} ${yV(value).toFixed(1)} `; });
+    svg.append(makeSvg("path", { d: produced, fill: "none", stroke: "#e36a42", "stroke-width": "2.2" }));
+    svg.append(makeSvg("path", { d: ideal, fill: "none", stroke: "#17231f", "stroke-width": "1.3", "stroke-dasharray": "5 4" }));
+    const samples = tl.history.filter(sample => sample.theta >= 0);
+    svg.append(makeSvg("path", { d: samples.map((sample, index) => `${index ? "L" : "M"} ${x(sample.theta).toFixed(1)} ${yI(sample.currents[0]).toFixed(1)}`).join(" "), fill: "none", stroke: "#2874a5", "stroke-width": "2" }));
+    text(left, vTop - 10, L("v_{AN}: produced (solid) and six-step (dashed)", "v_{AN} : produite (trait plein) et six pas (pointillés)"), { fill: "#17231f", "font-size": "11", "font-weight": "700" });
+    text(left, iTop - 10, L("i_{A}: load current", "i_{A} : courant de charge"), { fill: "#2874a5", "font-size": "11", "font-weight": "700" });
+    // Harmonics of v_AN, % of the fundamental: bars = produced, ticks = ideal six-step (1/n for 6k ± 1).
+    const bLeft = 680, bRight = 980, bTop = 30, bBottom = 300, maxPercent = 25;
+    const yB = percent => bBottom - clamp(percent, 0, maxPercent) / maxPercent * (bBottom - bTop);
+    const slot = (bRight - bLeft) / 18;
+    text(bLeft, bTop - 10, L("Harmonics of v_{AN}, % of the fundamental", "Harmoniques de v_{AN}, % du fondamental"), { fill: "#17231f", "font-size": "11", "font-weight": "700" });
+    [0, 5, 10, 15, 20, 25].forEach(percent => {
+      svg.append(makeSvg("line", { x1: bLeft, y1: yB(percent), x2: bRight, y2: yB(percent), stroke: percent ? "#eef2ef" : "#17231f" }));
+      text(bLeft - 6, yB(percent) + 3, `${percent}`, { "text-anchor": "end", "font-size": "9" });
+    });
+    const fundamental = result.ranks[1] || 1;
+    for (let n = 2; n <= 19; n++) {
+      const cx = bLeft + (n - 1.5) * slot, percent = result.ranks[n] / fundamental * 100;
+      const unexpected = n % 2 === 0 || n % 3 === 0;
+      svg.append(makeSvg("rect", { x: cx - slot * .3, y: yB(percent), width: slot * .6, height: bBottom - yB(percent), fill: unexpected ? "#c84e4e" : "#e36a42", opacity: ".85" }));
+      if (percent > maxPercent) text(cx, bTop - 2 + 12, `↑${fixed(percent, 0)}`, { "text-anchor": "middle", fill: "#c84e4e", "font-size": "9", "font-weight": "700", ...lgHalo });
+      if (n % 6 === 1 || n % 6 === 5) svg.append(makeSvg("line", { x1: cx - slot * .42, y1: yB(100 / n), x2: cx + slot * .42, y2: yB(100 / n), stroke: "#17231f", "stroke-width": "2.2" }));
+      text(cx, bBottom + 14, String(n), { "text-anchor": "middle", "font-size": "9", fill: unexpected ? "#c84e4e" : "#65736d" });
+    }
+    text((bLeft + bRight) / 2, bBottom + 32, L("rank n · red: ranks six-step does not have", "rang n · en rouge : rangs absents du six pas"), { "text-anchor": "middle", "font-size": "9" });
+    text((bLeft + bRight) / 2, bBottom + 46, L("black ticks: ideal six-step, 1/n", "traits noirs : six pas idéal, 1/n"), { "text-anchor": "middle", "font-size": "9" });
+  }
+
+  // ----- controls -----
+  document.querySelector("#tlStart").addEventListener("click", tlStart);
+  document.querySelector("#tlReset").addEventListener("click", tlReset);
+  document.querySelector("#closeTlResult").addEventListener("click", tlCloseResult);
+  document.querySelector("#tlResult").addEventListener("click", event => { if (event.target === event.currentTarget) tlCloseResult(); });
+  document.querySelectorAll("[data-tl-level]").forEach(button => button.addEventListener("click", () => { tl.level = Number(button.dataset.tlLevel); tlRender(true); }));
+  tlSpeedInput.addEventListener("input", () => tlRender(true));
+  document.querySelector("#tlBeat").addEventListener("change", event => { tl.beat = event.target.checked; });
+  document.addEventListener("keydown", event => {
+    const leg = tl.keys.indexOf(event.code);
+    if (leg < 0 || !tl.visible || document.activeElement?.matches("input, textarea, select, [contenteditable='true']")) return;
+    event.preventDefault();
+    tl.keyHeld[leg] = true;
+  });
+  document.addEventListener("keyup", event => {
+    const leg = tl.keys.indexOf(event.code);
+    if (leg >= 0) tl.keyHeld[leg] = false;
+  });
+  window.addEventListener("blur", () => { tl.keyHeld = [false, false, false]; });
+  window.addEventListener("gamepaddisconnected", event => {
+    tl.bindings = tl.bindings.map(index => index === event.gamepad.index ? null : index);
+    tl.seen.delete(event.gamepad.index);
+  });
+  tlBuildPlayers();
+
   update();
   updateSpectrum();
   drawHumanModulator();
@@ -5648,6 +6998,9 @@
   tbUpdate();
   avUpdate();
   mvRender();
+  ufUpdate();
+  szUpdate();
+  tlRender(true);
   activateLesson(tabFromHash() || document.querySelector("#tab-table"), false, false);
 </script>
 </body>
