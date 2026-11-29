@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef2ef">
+  <link rel="icon" href="data:,">
+  <title>AA Lab | Chords in polar coordinates</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #eef2ef;
+      --panel: #f9fbf9;
+      --plot: #f7faf7;
+      --ink: #17231f;
+      --muted: #65736d;
+      --line: #cbd5cf;
+      --grid: #dce4df;
+      --green: #14836b;
+      --green-soft: #d9eee7;
+      --orange: #e36a42;
+      --blue: #2874a5;
+      --yellow: #e0ad35;
+      --red: #c84e4e;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background-color: var(--paper);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    .app { height: 100vh; max-width: 1920px; margin: 0 auto; padding: 0 22px 16px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+
+    /* Top bar */
+    .topbar { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ink); }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { flex: 0 0 auto; width: 32px; height: 32px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 700; }
+    .eyebrow { color: var(--green); text-transform: uppercase; font-weight: 700; letter-spacing: .12em; font-size: 10px; }
+    h1 { margin: 3px 0 0; font-family: var(--serif); font-weight: 500; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.05; }
+    .lang { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+    .flag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; cursor: pointer; }
+    .flag svg { width: 18px; height: 12px; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(23, 35, 31, .18); }
+    .flag:hover { color: var(--ink); }
+    .flag[aria-pressed="true"] { color: var(--ink); background: var(--panel); border-color: var(--line); }
+
+    /* Toolbar */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; }
+    .btn { min-height: 36px; padding: 0 15px; border: 1px solid var(--ink); background: var(--ink); color: var(--panel); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+    .btn.secondary { background: var(--panel); color: var(--ink); }
+    .btn:hover { filter: brightness(1.12); }
+    .btn.secondary:hover { background: var(--green-soft); filter: none; }
+    .btn.live { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn[hidden] { display: none; }
+    .btn:focus-visible, .seg button:focus-visible, .flag:focus-visible, .chord:focus-visible, .rootkey:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .seg { display: inline-flex; border: 1px solid var(--line); background: var(--panel); }
+    .seg button { min-height: 34px; padding: 0 13px; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .seg button:last-child { border-right: 0; }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+    .seg.full { display: flex; }
+    .seg.full button { flex: 1; padding: 0 6px; }
+    .tool-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .meter { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .meter-bar { width: 110px; height: 10px; background: #e4eae6; position: relative; overflow: hidden; }
+    .meter-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--green); transition: width .08s linear; }
+    .meter.clip .meter-fill { background: var(--red); }
+    .meter.clip .meter-text { color: var(--red); font-weight: 700; }
+    .push-right { margin-left: auto; }
+    .tool-group { display: inline-flex; align-items: center; gap: 8px; }
+    [hidden] { display: none !important; }
+    .notice { flex-basis: 100%; padding: 8px 11px; color: #7d461d; background: #faedce; border-left: 3px solid var(--yellow); font-size: 12px; line-height: 1.5; }
+    .notice[hidden] { display: none; }
+
+    /* Main */
+    .main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; border: 1px solid var(--ink); background: var(--panel); }
+    .stage { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(140px, 3fr) minmax(0, 7fr); border-right: 1px solid var(--ink); }
+    .polar-row { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); }
+    .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .polar-row .panel + .panel { border-left: 1px solid var(--ink); }
+    .panel-head { min-height: 44px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+    .panel-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+    .panel-tag { color: var(--muted); font-size: 11px; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .canvas-wrap { position: relative; flex: 1; min-height: 120px; background: var(--plot); }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    /* Side panel */
+    .side { min-height: 0; overflow-y: auto; }
+    .section { padding: 13px 16px 14px; border-bottom: 1px solid var(--line); }
+    .section-title { margin-bottom: 10px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+    .field-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .field-value { color: var(--green); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .field select { width: 100%; min-height: 32px; border: 1px solid var(--line); background: #fff; padding: 0 8px; font-size: 12px; }
+    input[type="range"] { display: block; width: 100%; height: 18px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .check { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; font-size: 12px; line-height: 1.4; cursor: pointer; }
+    .check input { accent-color: var(--green); width: 15px; height: 15px; margin: 1px 0 0; flex: 0 0 auto; }
+    .roots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .rootkey { min-height: 32px; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .rootkey.black { background: #eef2ef; }
+    .rootkey:hover { background: var(--green-soft); }
+    .rootkey[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+    .chord-now { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .chord-name { font-family: var(--serif); font-size: 24px; line-height: 1.15; }
+    .notes-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .notes-table th { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+    .notes-table td { padding: 3px 4px; border-bottom: 1px solid #e4eae6; }
+    .notes-table th:not(:first-child), .notes-table td:not(:first-child) { text-align: right; }
+    .group-label { margin: 10px 0 5px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .chord { min-height: 31px; padding: 3px 2px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 700; line-height: 1.15; cursor: pointer; }
+    .chord:hover { background: var(--green-soft); border-color: var(--green); }
+    .chord[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+    .hint { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .actions .btn { flex: 1; }
+    .tips { color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .tips b { color: var(--ink); }
+    .tips kbd { padding: 1px 5px; border: 1px solid var(--line); background: #fff; font-family: var(--mono); font-size: 10px; }
+
+    @media (max-width: 1100px) {
+      .app { height: auto; min-height: 100vh; }
+      .main { grid-template-columns: 1fr; }
+      .stage { border-right: 0; grid-template-rows: 220px auto; }
+      .polar-row .canvas-wrap { flex: none; height: min(62vw, 520px); }
+      .side { border-top: 1px solid var(--ink); overflow: visible; }
+    }
+    @media (max-width: 700px) {
+      .app { padding: 0 10px 12px; }
+      .eyebrow { display: none; }
+      .polar-row { grid-template-columns: 1fr; }
+      .polar-row .panel + .panel { border-left: 0; border-top: 1px solid var(--ink); }
+      .polar-row .canvas-wrap { height: 92vw; }
+      .meter-bar { width: 60px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow"></div>
+        <h1 data-i18n="title"></h1>
+      </div>
+    </div>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button class="flag" type="button" data-lang="fr" lang="fr" aria-pressed="true"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#FFFFFF"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>FR</button>
+      <button class="flag" type="button" data-lang="en" lang="en" aria-pressed="false"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="ukS"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ukT"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukT)" stroke="#c8102e" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6"/></g></svg>EN</button>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Commandes">
+    <span class="tool-label" data-i18n="srcLabel"></span>
+    <div class="seg" role="group" id="srcSeg">
+      <button type="button" data-src="gen" data-i18n="srcGen" aria-pressed="true"></button>
+      <button type="button" data-src="mic" data-i18n="srcMic" aria-pressed="false"></button>
+    </div>
+    <button class="btn" id="playBtn" type="button"></button>
+    <span class="tool-group gen-only">
+      <span class="tool-label" data-i18n="timbre"></span>
+      <span class="seg" role="group" id="timbreSeg">
+        <button type="button" data-timbre="sine" data-i18n="t_sine"></button>
+        <button type="button" data-timbre="pluck" data-i18n="t_pluck"></button>
+      </span>
+    </span>
+    <span class="seg gen-only" role="group" id="tuningSeg" data-i18n-aria="tuning">
+      <button type="button" data-tuning="et" data-i18n="tu_et"></button>
+      <button type="button" data-tuning="ji" data-i18n="tu_ji"></button>
+    </span>
+    <span class="meter" id="meter"><span data-i18n="inputLevel"></span><span class="meter-bar"><span class="meter-fill" id="meterFill"></span></span><span class="meter-text" id="meterText">—</span></span>
+    <button class="btn secondary push-right" id="fsBtn" type="button"></button>
+    <div class="notice" id="notice" role="status" hidden></div>
+  </section>
+
+  <main class="main">
+    <div class="stage">
+      <section class="panel" aria-labelledby="waveTitle">
+        <div class="panel-head"><span class="panel-title" id="waveTitle" data-i18n="waveTitle"></span><span class="panel-tag" id="waveTag"></span></div>
+        <div class="canvas-wrap"><canvas id="waveCanvas" role="img" aria-label="Oscilloscope"></canvas></div>
+      </section>
+      <div class="polar-row">
+        <section class="panel" aria-labelledby="polarTitle">
+          <div class="panel-head"><span class="panel-title" id="polarTitle" data-i18n="polarTitle"></span><span class="panel-tag" id="polarTag"></span></div>
+          <div class="canvas-wrap"><canvas id="polarCanvas" role="img" aria-label="Polar"></canvas></div>
+        </section>
+        <section class="panel" aria-labelledby="wheelTitle">
+          <div class="panel-head"><span class="panel-title" id="wheelTitle" data-i18n="wheelTitle"></span><span class="panel-tag" id="wheelTag"></span></div>
+          <div class="canvas-wrap"><canvas id="wheelCanvas" role="img" aria-label="Wheel"></canvas></div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="section">
+        <div class="section-title" data-i18n="chordSec"></div>
+        <div class="field">
+          <div class="field-head"><span class="field-label" data-i18n="root"></span></div>
+          <div class="roots" id="roots"></div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span class="field-label" data-i18n="octave"></span></div>
+          <div class="seg full" role="group" id="octSeg">
+            <button type="button" data-oct="2">2</button><button type="button" data-oct="3">3</button><button type="button" data-oct="4">4</button><button type="button" data-oct="5">5</button>
+          </div>
+        </div>
+        <div id="chordGroups"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title" data-i18n="notesSec"></div>
+        <div class="chord-now"><span class="chord-name" id="chordName"></span><span class="field-value" id="chordInfo"></span></div>
+        <table class="notes-table" id="notesTable"></table>
+        <p class="hint" data-i18n="tuningHint"></p>
+      </div>
+
+      <div class="section gen-only">
+        <div class="section-title" data-i18n="soundSec"></div>
+        <div class="field">
+          <div class="field-head"><label class="field-label" for="volRange" data-i18n="volume"></label><output class="field-value" id="volOut"></output></div>
+          <input type="range" id="volRange" min="0" max="100" step="5">
+        </div>
+        <label class="check" id="repeatRow"><input type="checkbox" id="repeatChk"><span data-i18n="repeat"></span></label>
+      </div>
+
+      <div class="section">
+        <div class="section-title" data-i18n="viewSec"></div>
+        <div class="field">
+          <div class="field-head"><label class="field-label" for="turnsSel" data-i18n="turns"></label></div>
+          <select id="turnsSel">
+            <option value="auto" data-i18n="turnsAuto"></option>
+            <option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="16">16</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-head"><span class="field-label" data-i18n="order"></span></div>
+          <div class="seg full" role="group" id="orderSeg">
+            <button type="button" data-order="chrom" data-i18n="o_chrom"></button>
+            <button type="button" data-order="fifths" data-i18n="o_fifths"></button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="idealChk"><span data-i18n="ideal"></span></label>
+      </div>
+
+      <div class="section tips" data-i18n-html="tips"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   Chords in polar coordinates — teaching page
+   - Source: a generated chord (pure sines or plucked) or the microphone
+   - Time domain: the last N periods of the lowest note (the root)
+   - View A: the same samples wound around a circle, one turn per root period
+   - View B: spectrum folded onto the 12 notes of the octave (chroma wheel)
+   ===================================================================== */
+
+const STRINGS = {
+  fr: {
+    docTitle: "AA Lab | Accords en polaire",
+    eyebrow: "AA Lab · Musique et signaux",
+    title: "Accords en coordonnées polaires",
+    srcLabel: "Source", srcGen: "Accord généré", srcMic: "Micro",
+    play: "▶ Jouer", stop: "■ Arrêter", strum: "▶ Gratter", micOn: "Activer le micro", micOff: "Couper le micro",
+    fullscreen: "Plein écran", exitFullscreen: "Quitter plein écran",
+    inputLevel: "Entrée",
+    waveTitle: "Domaine temporel",
+    waveTag: "{n} périodes de {note} ({hz}) · {ms} ms",
+    polarTitle: "A · Forme d'onde enroulée",
+    polarTag: "1 tour = 1 période de {note} · {n} tours",
+    wheelTitle: "B · Roue des 12 notes",
+    wheelTag: "spectre replié sur une octave",
+    noRoot: "en attente d'une note",
+    idleGen: "Choisissez un accord, puis « Jouer ».",
+    idleMic: "Activez le micro, puis jouez un accord.",
+    silence: "Silence",
+    chordSec: "Accord", root: "Tonique", octave: "Octave de la tonique", notesSec: "Notes de l'accord",
+    detected: "accord reconnu", reference: "pointillés : {c}",
+    g_triads: "Triades", g_sevenths: "Sixtes et septièmes", g_ext: "Accords enrichis", g_exotic: "Altérés et insolites",
+    c_quartal: "Quartes", c_sowhat: "So What", c_cluster: "Cluster", c_tristan: "Tristan", c_mystic: "Mystique", c_petrushka: "Petrouchka",
+    d_quartal: "Accord de quartes", d_sowhat: "Accord « So What »", d_cluster: "Cluster chromatique", d_tristan: "Accord de Tristan", d_mystic: "Accord mystique (Scriabine)", d_petrushka: "Accord de Petrouchka",
+    colNote: "Note", colHz: "Hz", colRatio: "Rapport",
+    cycle: "cycle juste : {p} périodes",
+    noCycle: "pas de cycle court",
+    soundSec: "Son", timbre: "Timbre", t_sine: "Sinus", t_pluck: "Pincé",
+    tuning: "Accordage", tu_et: "Tempérament égal", tu_ji: "Intonation juste",
+    tuningHint: "Égal : chaque demi-ton = 2^(1/12), comme au piano. Juste : rapports entiers (tierce 5/4, quinte 3/2, septième 7/4).",
+    repeat: "Gratter à nouveau toutes les 3 s",
+    volume: "Volume",
+    viewSec: "Affichage",
+    turns: "Tours affichés (A et temps)", turnsAuto: "Auto (un cycle complet si court)",
+    order: "Ordre de la roue", o_chrom: "Chromatique", o_fifths: "Quintes",
+    ideal: "Montrer la forme théorique de l'accord",
+    tips: "Accord reconnu (micro) : comparaison du spectre replié aux triades et accords de septième.<br><b>A</b> : le temps tourne dans le sens des aiguilles d'une montre, un tour par période de la tonique, et le rayon suit le signal. En intonation juste, les rapports entiers (4:5:6) donnent une figure immobile. En tempérament égal (piano, guitare), elle se déforme lentement : c'est le léger désaccord des tierces et des quintes.<br><b>B</b> : l'énergie du spectre, repliée sur les 12 notes. Chaque type d'accord a sa forme, et transposer revient à la faire tourner. Avec le son pincé ou le micro, les harmoniques allument aussi d'autres notes (la 3e harmonique d'un do est un sol).<br><kbd>Espace</kbd> : jouer ou arrêter.",
+    errInsecure: "Micro indisponible : la page doit être ouverte en HTTPS (ou depuis localhost).",
+    errDenied: "Accès au micro refusé. Autorisez le micro dans le navigateur, puis réessayez.",
+    errNoMic: "Aucun micro détecté.",
+    errMic: "Erreur micro : ",
+    errAudio: "Ce navigateur ne permet pas le traitement audio (Web Audio)."
+  },
+  en: {
+    docTitle: "AA Lab | Chords in polar coordinates",
+    eyebrow: "AA Lab · Music and signals",
+    title: "Chords in polar coordinates",
+    srcLabel: "Source", srcGen: "Generated chord", srcMic: "Microphone",
+    play: "▶ Play", stop: "■ Stop", strum: "▶ Strum", micOn: "Turn on microphone", micOff: "Turn off microphone",
+    fullscreen: "Full screen", exitFullscreen: "Exit full screen",
+    inputLevel: "Input",
+    waveTitle: "Time domain",
+    waveTag: "{n} periods of {note} ({hz}) · {ms} ms",
+    polarTitle: "A · Wound waveform",
+    polarTag: "1 turn = 1 period of {note} · {n} turns",
+    wheelTitle: "B · 12-note wheel",
+    wheelTag: "spectrum folded onto one octave",
+    noRoot: "waiting for a note",
+    idleGen: "Choose a chord, then “Play”.",
+    idleMic: "Turn on the microphone, then play a chord.",
+    silence: "Silence",
+    chordSec: "Chord", root: "Root", octave: "Root octave", notesSec: "Chord notes",
+    detected: "recognised chord", reference: "dashed: {c}",
+    g_triads: "Triads", g_sevenths: "Sixths and sevenths", g_ext: "Extended chords", g_exotic: "Altered and unusual",
+    c_quartal: "Quartal", c_sowhat: "So What", c_cluster: "Cluster", c_tristan: "Tristan", c_mystic: "Mystic", c_petrushka: "Petrushka",
+    d_quartal: "Quartal chord", d_sowhat: "“So What” chord", d_cluster: "Chromatic cluster", d_tristan: "Tristan chord", d_mystic: "Mystic chord (Scriabin)", d_petrushka: "Petrushka chord",
+    colNote: "Note", colHz: "Hz", colRatio: "Ratio",
+    cycle: "just cycle: {p} periods",
+    noCycle: "no short cycle",
+    soundSec: "Sound", timbre: "Timbre", t_sine: "Sine", t_pluck: "Plucked",
+    tuning: "Tuning", tu_et: "Equal temperament", tu_ji: "Just intonation",
+    tuningHint: "Equal: each semitone = 2^(1/12), as on a piano. Just: whole-number ratios (third 5/4, fifth 3/2, seventh 7/4).",
+    repeat: "Strum again every 3 s",
+    volume: "Volume",
+    viewSec: "Display",
+    turns: "Turns shown (A and time)", turnsAuto: "Auto (one full cycle when short)",
+    order: "Wheel order", o_chrom: "Chromatic", o_fifths: "Fifths",
+    ideal: "Show the chord's theoretical shape",
+    tips: "Recognised chord (microphone): the folded spectrum is compared with triads and seventh chords.<br><b>A</b>: time runs clockwise, one turn per period of the root, and the radius follows the signal. In just intonation, whole-number ratios (4:5:6) give a figure that stands still. In equal temperament (piano, guitar), it slowly morphs: that is the slight mistuning of thirds and fifths.<br><b>B</b>: the spectrum's energy folded onto the 12 notes. Each chord type has its own shape, and transposing simply rotates it. With the plucked sound or the microphone, harmonics light up other notes too (the 3rd harmonic of a C is a G).<br><kbd>Space</kbd>: play or stop.",
+    errInsecure: "Microphone unavailable: the page must be served over HTTPS (or from localhost).",
+    errDenied: "Microphone access denied. Allow the microphone in the browser, then try again.",
+    errNoMic: "No microphone found.",
+    errMic: "Microphone error: ",
+    errAudio: "This browser does not support audio processing (Web Audio)."
+  }
+};
+
+// ---------- Chords ----------
+// [key, symbol suffix (null = named chord), semitones above the root]
+const CHORD_GROUPS = [
+  ["g_triads", [["maj", "", [0, 4, 7]], ["min", "m", [0, 3, 7]], ["dim", "dim", [0, 3, 6]], ["aug", "aug", [0, 4, 8]], ["sus2", "sus2", [0, 2, 7]], ["sus4", "sus4", [0, 5, 7]], ["5", "5", [0, 7, 12]]]],
+  ["g_sevenths", [["6", "6", [0, 4, 7, 9]], ["m6", "m6", [0, 3, 7, 9]], ["7", "7", [0, 4, 7, 10]], ["maj7", "maj7", [0, 4, 7, 11]], ["m7", "m7", [0, 3, 7, 10]], ["mMaj7", "m(maj7)", [0, 3, 7, 11]], ["dim7", "dim7", [0, 3, 6, 9]], ["m7b5", "m7♭5", [0, 3, 6, 10]], ["7sus4", "7sus4", [0, 5, 7, 10]]]],
+  ["g_ext", [["add9", "add9", [0, 4, 7, 14]], ["madd9", "m(add9)", [0, 3, 7, 14]], ["9", "9", [0, 4, 7, 10, 14]], ["maj9", "maj9", [0, 4, 7, 11, 14]], ["m9", "m9", [0, 3, 7, 10, 14]], ["69", "6/9", [0, 4, 7, 9, 14]], ["11", "11", [0, 7, 10, 14, 17]], ["13", "13", [0, 4, 10, 14, 21]]]],
+  ["g_exotic", [["7b9", "7♭9", [0, 4, 7, 10, 13]], ["7s9", "7♯9", [0, 4, 7, 10, 15]], ["7s11", "7♯11", [0, 4, 7, 10, 18]], ["alt", "7alt", [0, 4, 10, 13, 15, 20]], ["quartal", null, [0, 5, 10, 15]], ["sowhat", null, [0, 5, 10, 15, 19]], ["cluster", null, [0, 1, 2, 3]], ["tristan", null, [0, 6, 10, 15]], ["mystic", null, [0, 6, 10, 16, 21, 26]], ["petrushka", null, [0, 4, 6, 7, 10, 13]]]]
+];
+const CHORDS = {};
+CHORD_GROUPS.forEach(([, list]) => list.forEach(([key, suffix, steps]) => { CHORDS[key] = { key, suffix, steps }; }));
+const LETTERS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const NAMES_FR = ["do", "do♯", "ré", "ré♯", "mi", "fa", "fa♯", "sol", "sol♯", "la", "la♯", "si"];
+const BLACK = new Set([1, 3, 6, 8, 10]);
+const FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+// Just intonation (5-limit, harmonic seventh 7/4 on dominant chords, 9/5 on minor ones)
+const JI = [[1, 1], [16, 15], [9, 8], [6, 5], [5, 4], [4, 3], [45, 32], [3, 2], [8, 5], [5, 3], null, [15, 8]];
+
+const mod12 = n => ((n % 12) + 12) % 12;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const $ = sel => document.querySelector(sel);
+
+function justRatio(s, steps) {
+  const pc = mod12(s), oct = Math.floor(s / 12);
+  let fr = JI[pc];
+  if (pc === 10) {
+    const minor = steps.some(x => mod12(x) === 3) && !steps.some(x => mod12(x) === 4);
+    fr = minor ? [9, 5] : [7, 4];
+  }
+  let p = fr[0] * Math.pow(2, oct), q = fr[1];
+  const g = gcd(p, q);
+  return [p / g, q / g];
+}
+
+// ---------- Settings (saved) ----------
+const STORE_KEY = "chordPolarSettings";
+const DEFAULTS = { root: 0, oct: 4, chord: "maj", timbre: "sine", tuning: "et", repeat: true, vol: 0.5, turns: "auto", order: "chrom", ideal: true, src: "gen" };
+const settings = (() => {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { /* ignore */ }
+  const o = Object.assign({}, DEFAULTS, typeof s === "object" ? s : {});
+  o.root = Math.round(clamp(Number(o.root) || 0, 0, 11));
+  o.oct = [2, 3, 4, 5].includes(Number(o.oct)) ? Number(o.oct) : 4;
+  if (!CHORDS[o.chord]) o.chord = "maj";
+  if (!["sine", "pluck"].includes(o.timbre)) o.timbre = "sine";
+  if (!["et", "ji"].includes(o.tuning)) o.tuning = "et";
+  o.repeat = !!o.repeat; o.ideal = !!o.ideal;
+  o.vol = clamp(Number(o.vol), 0, 1); if (!Number.isFinite(o.vol)) o.vol = 0.5;
+  if (!["auto", "1", "2", "4", "8", "16"].includes(String(o.turns))) o.turns = "auto";
+  o.turns = String(o.turns);
+  if (!["chrom", "fifths"].includes(o.order)) o.order = "chrom";
+  if (!["gen", "mic"].includes(o.src)) o.src = "gen";
+  return o;
+})();
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } }
+
+// ---------- State ----------
+const st = { lang: "fr", playing: false, micOn: false };
+let ctx = null, micStream = null, micSrc = null;
+const nodes = {};
+let timeBuf = null, freqBuf = null;
+let waves = null, sineSet = null, nextStrum = 0;
+const plucks = new Set();
+let chroma = new Float32Array(12), chromaLive = false;
+let micRoot = null, micRootCand = null, micRootCount = 0, micRootSeen = -10;
+let peakDisp = 0.05, levelDb = -Infinity, clipUntil = 0;
+let det = null, detCand = "", detCount = 0, detSeen = -10;
+
+// ---------- Formatting ----------
+function t(key) { return (STRINGS[st.lang] && STRINGS[st.lang][key]) ?? STRINGS.en[key] ?? key; }
+function num(v, d = 0) { const s = Number(v).toFixed(d).replace("-", "−"); return st.lang === "fr" ? s.replace(".", ",") : s; }
+function noteName(midi) {
+  return st.lang === "fr" ? NAMES_FR[mod12(midi)] + (Math.floor(midi / 12) - 2) : LETTERS[mod12(midi)] + (Math.floor(midi / 12) - 1);
+}
+function pcName(pc) { return st.lang === "fr" ? NAMES_FR[pc] : LETTERS[pc]; }
+function fmtHz(f) { return num(f, f < 100 ? 2 : 1) + " Hz"; }
+function midiOfFreq(f) { return 69 + 12 * Math.log2(f / 440); }
+
+// ---------- Current chord ----------
+function rootMidi() { return 12 * (settings.oct + 1) + settings.root; }
+function rootFreq() { return 440 * Math.pow(2, (rootMidi() - 69) / 12); }
+function chordSymbol(key = settings.chord) {
+  const c = CHORDS[key];
+  return c.suffix === null ? `${t("c_" + key)} (${LETTERS[settings.root]})` : LETTERS[settings.root] + c.suffix;
+}
+function chordTitle() {
+  const c = CHORDS[settings.chord];
+  return c.suffix === null ? `${t("d_" + c.key)} · ${LETTERS[settings.root]}` : chordSymbol();
+}
+function chordNotes() {
+  const c = CHORDS[settings.chord], f0 = rootFreq();
+  return c.steps.map(s => {
+    const [p, q] = justRatio(s, c.steps);
+    const ratio = settings.tuning === "ji" ? p / q : Math.pow(2, s / 12);
+    return { s, midi: rootMidi() + s, f: f0 * ratio, ratio, p, q };
+  });
+}
+function justCycle() {   // number of root periods after which the just chord repeats exactly
+  const c = CHORDS[settings.chord];
+  let l = 1;
+  for (const s of c.steps) { const q = justRatio(s, c.steps)[1]; l = l * q / gcd(l, q); }
+  return l;
+}
+
+// ---------- Language ----------
+function applyLang() {
+  document.documentElement.lang = st.lang;
+  document.title = t("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  document.querySelectorAll(".flag").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === st.lang)));
+  try { localStorage.setItem("lang", st.lang); } catch (e) { /* ignore */ }
+  buildRootKeys();
+  buildChordButtons();
+  updateUI();
+}
+function initialLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "fr" || q === "en") { try { localStorage.setItem("lang", q); } catch (e) { /* ignore */ } return q; }
+  try { const s = localStorage.getItem("lang"); if (s === "fr" || s === "en") return s; } catch (e) { /* ignore */ }
+  return (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+}
+function showNotice(text) { const n = $("#notice"); n.textContent = text; n.hidden = false; }
+function hideNotice() { $("#notice").hidden = true; }
+
+// ---------- Audio graph ----------
+async function ensureAudio() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { showNotice(t("errAudio")); throw new Error("no Web Audio"); }
+    ctx = new AC({ latencyHint: "interactive" });
+    nodes.input = ctx.createGain();                 // what is analysed
+    nodes.timeAn = ctx.createAnalyser(); nodes.timeAn.fftSize = 32768; nodes.timeAn.smoothingTimeConstant = 0;
+    nodes.freqAn = ctx.createAnalyser(); nodes.freqAn.fftSize = 16384; nodes.freqAn.smoothingTimeConstant = 0;
+    nodes.input.connect(nodes.timeAn); nodes.input.connect(nodes.freqAn);
+    nodes.sink = ctx.createGain(); nodes.sink.gain.value = 0;   // keeps the analysers running in every browser
+    nodes.timeAn.connect(nodes.sink); nodes.freqAn.connect(nodes.sink); nodes.sink.connect(ctx.destination);
+    nodes.gen = ctx.createGain();                   // generated chord, fixed level
+    nodes.genToInput = ctx.createGain();
+    nodes.gen.connect(nodes.genToInput); nodes.genToInput.connect(nodes.input);
+    nodes.speaker = ctx.createGain(); nodes.speaker.gain.value = settings.vol;   // volume affects only what you hear
+    nodes.gen.connect(nodes.speaker); nodes.speaker.connect(ctx.destination);
+    nodes.micGain = ctx.createGain(); nodes.micGain.connect(nodes.input);
+    nodes.micLP = ctx.createBiquadFilter(); nodes.micLP.type = "lowpass"; nodes.micLP.frequency.value = 3500; nodes.micLP.Q.value = 0.707;
+    nodes.micLP.connect(nodes.micGain);
+    timeBuf = new Float32Array(nodes.timeAn.fftSize);
+    freqBuf = new Float32Array(nodes.freqAn.frequencyBinCount);
+    // Plucked string: a bright part that fades fast and a mellow part that lasts
+    const bright = [0], mellow = [0, 1, 0.35, 0.12, 0.05];
+    for (let h = 1; h <= 20; h++) bright.push(Math.abs(Math.sin(Math.PI * h * 0.18)) / h);
+    const pw = arr => ctx.createPeriodicWave(new Float32Array(arr.length), Float32Array.from(arr));
+    waves = { bright: pw(bright), mellow: pw(mellow) };
+    applyRouting();
+  }
+  if (ctx.state !== "running") await ctx.resume();
+}
+function applyRouting() {
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  nodes.genToInput.gain.setTargetAtTime(settings.src === "gen" ? 1 : 0, now, 0.01);
+  nodes.micGain.gain.setTargetAtTime(settings.src === "mic" ? 1 : 0, now, 0.01);
+  nodes.speaker.gain.setTargetAtTime(settings.vol, now, 0.02);
+}
+
+// ---------- Generator ----------
+function stopSines(fade = 0.04) {
+  if (!sineSet) return;
+  const s = sineSet, now = ctx.currentTime;
+  s.env.gain.cancelScheduledValues(now);
+  s.env.gain.setValueAtTime(s.env.gain.value, now);
+  s.env.gain.linearRampToValueAtTime(0, now + fade);
+  s.oscs.forEach(o => o.stop(now + fade + 0.05));
+  sineSet = null;
+}
+function startSines() {
+  stopSines();
+  const notes = chordNotes(), now = ctx.currentTime;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, now);
+  env.gain.linearRampToValueAtTime(0.85 / notes.length, now + 0.04);
+  env.connect(nodes.gen);
+  const oscs = notes.map(n => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = n.f; o.connect(env); o.start(now); return o; });
+  sineSet = { oscs, env, key: settings.chord + "/" + rootMidi() };
+}
+function retuneSines() {   // same chord, other tuning: glide the frequencies so you hear the difference
+  if (!sineSet) return;
+  const notes = chordNotes(), now = ctx.currentTime;
+  sineSet.oscs.forEach((o, i) => o.frequency.setTargetAtTime(notes[i].f, now, 0.05));
+}
+function stopPlucks(fade = 0.05) {
+  const now = ctx ? ctx.currentTime : 0;
+  plucks.forEach(p => {
+    try { p.env.gain.cancelScheduledValues(now); p.env.gain.setValueAtTime(p.env.gain.value, now); p.env.gain.linearRampToValueAtTime(0, now + fade); p.osc.stop(now + fade + 0.05); } catch (e) { /* ignore */ }
+  });
+  plucks.clear();
+}
+function strum(time) {
+  const notes = chordNotes(), level = 0.9 / notes.length;
+  notes.forEach((n, i) => {
+    const t0 = time + 0.018 * i;   // strings strummed from low to high
+    [["bright", 0.75, 0.22], ["mellow", 0.6, 1.6]].forEach(([w, a, tau]) => {
+      const osc = ctx.createOscillator(), env = ctx.createGain();
+      osc.setPeriodicWave(waves[w]); osc.frequency.value = n.f;
+      env.gain.setValueAtTime(0, t0);
+      env.gain.linearRampToValueAtTime(a * level, t0 + 0.004);
+      env.gain.setTargetAtTime(0, t0 + 0.004, tau);
+      osc.connect(env); env.connect(nodes.gen);
+      osc.start(t0); osc.stop(t0 + 6 * tau + 0.2);
+      const item = { osc, env };
+      plucks.add(item);
+      osc.onended = () => { plucks.delete(item); try { env.disconnect(); } catch (e) { /* ignore */ } };
+    });
+  });
+}
+function soundChord() {   // (re)start the generated chord with the current settings
+  if (!st.playing) return;
+  if (settings.timbre === "sine") { stopPlucks(); startSines(); }
+  else { stopSines(); stopPlucks(); const t0 = ctx.currentTime + 0.03; strum(t0); nextStrum = t0 + 3; }
+  peakDisp = 0.05;
+}
+async function play() {
+  try { await ensureAudio(); } catch (e) { return; }
+  st.playing = true;
+  soundChord();
+  updateUI();
+}
+function stopPlay() { st.playing = false; if (ctx) { stopSines(); stopPlucks(); } updateUI(); }
+
+// ---------- Microphone ----------
+async function startMic() {
+  try { await ensureAudio(); } catch (e) { return; }
+  if (st.micOn) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showNotice(t("errInsecure")); return; }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  } catch (err) {
+    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) showNotice(t("errDenied"));
+    else if (err && err.name === "NotFoundError") showNotice(t("errNoMic"));
+    else showNotice(t("errMic") + (err && err.message ? err.message : String(err)));
+    return;
+  }
+  micSrc = ctx.createMediaStreamSource(micStream);
+  micSrc.connect(nodes.micLP);
+  st.micOn = true; micRoot = null;
+  hideNotice();
+  updateUI();
+}
+function stopMic() {
+  if (micStream) { micStream.getTracks().forEach(tr => tr.stop()); micStream = null; }
+  if (micSrc) { try { micSrc.disconnect(); } catch (e) { /* ignore */ } micSrc = null; }
+  st.micOn = false; micRoot = null;
+  updateUI();
+}
+async function setSource(src) {
+  if (src === settings.src) return;
+  settings.src = src; save();
+  if (src === "mic") stopPlay(); else stopMic();
+  det = null;
+  applyRouting();
+  chroma.fill(0);
+  updateUI();
+}
+
+// ---------- Analysis ----------
+// Spectral peaks of the current frame (Blackman window, dB): used for the chroma wheel and to find the lowest note
+function spectralPeaks() {
+  const sr = ctx.sampleRate, binHz = sr / nodes.freqAn.fftSize;
+  const k0 = Math.ceil(50 / binHz), k1 = Math.min(freqBuf.length - 2, Math.floor(5000 / binHz));
+  let max = -Infinity;
+  for (let k = k0; k <= k1; k++) if (freqBuf[k] > max) max = freqBuf[k];
+  if (!(max > -95)) return { peaks: [], max };
+  const thr = max - 45, peaks = [];
+  for (let k = k0; k <= k1; k++) {
+    const v = freqBuf[k];
+    if (v > thr && v > freqBuf[k - 1] && v >= freqBuf[k + 1]) {
+      const a = freqBuf[k - 1], c = freqBuf[k + 1], den = a - 2 * v + c;
+      const p = den < 0 ? clamp(0.5 * (a - c) / den, -0.5, 0.5) : 0;
+      peaks.push({ f: (k + p) * binHz, db: v - 0.25 * (a - c) * p });
+    }
+  }
+  return { peaks, max };
+}
+function updateChroma(peaks) {
+  const c = new Float32Array(12);
+  for (const p of peaks) c[mod12(Math.round(midiOfFreq(p.f)))] += Math.pow(10, p.db / 10);
+  let mx = 0;
+  for (let i = 0; i < 12; i++) { c[i] = Math.sqrt(c[i]); mx = Math.max(mx, c[i]); }
+  chromaLive = mx > 0;
+  for (let i = 0; i < 12; i++) chroma[i] += 0.35 * ((mx > 0 ? c[i] / mx : 0) - chroma[i]);
+}
+function updateMicRoot(peaks, max, now) {
+  // Lowest clear peak between 55 Hz and 1.1 kHz, kept steady over a few frames
+  const cand = peaks.find(p => p.f >= 55 && p.f <= 1100 && p.db > max - 18);
+  if (!cand) { if (now - micRootSeen > 1) micRoot = null; return; }
+  micRootSeen = now;
+  if (micRoot && Math.abs(cand.f / micRoot - 1) < 0.025) { micRoot += 0.3 * (cand.f - micRoot); micRootCount = 0; return; }
+  if (micRootCand && Math.abs(cand.f / micRootCand - 1) < 0.025) micRootCount++;
+  else { micRootCand = cand.f; micRootCount = 1; }
+  if (micRootCount >= 4 || !micRoot) { micRoot = cand.f; micRootCount = 0; }
+}
+
+// Chord recognition (microphone): cosine between the 12-note wheel and each chord template,
+// small bonus when the chord's root is the lowest note heard
+const DETECT_KEYS = ["maj", "min", "dim", "aug", "sus2", "sus4", "7", "maj7", "m7", "m7b5", "dim7", "6", "m6", "mMaj7", "7sus4"];
+function detectChord(bassPc) {
+  let norm = 0;
+  for (let i = 0; i < 12; i++) norm += chroma[i] * chroma[i];
+  norm = Math.sqrt(norm);
+  if (norm < 1e-6) return null;
+  let best = null;
+  for (const key of DETECT_KEYS) {
+    const pcs = [...new Set(CHORDS[key].steps.map(mod12))];
+    for (let r = 0; r < 12; r++) {
+      let dot = 0;
+      for (const s of pcs) dot += chroma[(s + r) % 12];
+      const score = dot / (Math.sqrt(pcs.length) * norm) + (r === bassPc ? 0.03 : 0);
+      if (!best || score > best.score + 1e-9) best = { key, root: r, score };
+    }
+  }
+  return best.score > 0.85 ? best : null;
+}
+function updateDetection(live, now) {
+  if (!live) { if (now - detSeen > 1.2) det = null; return; }
+  const bass = micRoot ? mod12(Math.round(midiOfFreq(micRoot))) : -1;
+  const d = detectChord(bass), id = d ? d.key + "/" + d.root : "";
+  if (id === detCand) detCount++; else { detCand = id; detCount = 1; }
+  if (detCount >= 6) { det = d; detSeen = now; }
+}
+function symbolOf(root, key) { const c = CHORDS[key]; return c.suffix === null ? `${t("c_" + key)} (${LETTERS[root]})` : LETTERS[root] + c.suffix; }
+
+// Segment of N root periods, starting where the root's phase is zero (the root stays still from frame to frame)
+function rootSegment(f, n) {
+  const sr = ctx.sampleRate, T = sr / f, w = 2 * Math.PI / T;
+  const Lw = Math.round(n * T), L = timeBuf.length;
+  const i0 = L - Lw - Math.ceil(T) - 4;
+  if (i0 < 0) return null;
+  let a = 0, b = 0, peak = 0;
+  for (let j = 0; j < Lw; j++) { const x = timeBuf[i0 + j]; a += x * Math.sin(w * j); b += x * Math.cos(w * j); }
+  const psi = Math.atan2(b, a);                    // root ≈ sin(w j + psi)
+  let jz = -psi / w; jz = ((jz % T) + T) % T;      // first index where the root's phase is 0
+  const s0 = i0 + jz;
+  for (let k = 0; k <= Lw; k++) peak = Math.max(peak, Math.abs(sampleAt(s0 + k)));
+  return { s0, Lw, T, w, peak, n };
+}
+function sampleAt(x) { const i = Math.floor(x), u = x - i; return timeBuf[i] * (1 - u) + timeBuf[i + 1] * u; }
+function turnsShown(isGen) {
+  if (settings.turns !== "auto") return Number(settings.turns);
+  if (!isGen) return 4;
+  const p = justCycle();
+  return p <= 16 ? p : 16;
+}
+
+// ---------- Drawing ----------
+const C = { ink: "#17231f", muted: "#65736d", line: "#cbd5cf", grid: "#e1e8e3", zero: "#aebbb4", plot: "#f7faf7", panel: "#f9fbf9", blue: "#2874a5", orange: "#e36a42", green: "#14836b" };
+const MONO = '"Cascadia Code", "SFMono-Regular", Consolas, monospace';
+function fitCanvas(c) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth, H = c.clientHeight;
+  const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, W, H };
+}
+function text(g, str, x, y, { size = 12, color = C.muted, align = "left", base = "alphabetic", weight = "400" } = {}) {
+  g.font = `${weight} ${size}px ${MONO}`;
+  g.fillStyle = color; g.textAlign = align; g.textBaseline = base;
+  g.fillText(str, x, y);
+}
+
+function boxText(g, str, x, y, size = 13) {
+  g.font = `400 ${size}px ${MONO}`;
+  const w = g.measureText(str).width;
+  g.fillStyle = C.plot; g.fillRect(x - w / 2 - 8, y - size, w + 16, size + 8);
+  text(g, str, x, y, { size, align: "center" });
+}
+function drawWave(seg, idleMsg) {
+  const { g, W, H } = fitCanvas($("#waveCanvas"));
+  g.fillStyle = C.plot; g.fillRect(0, 0, W, H);
+  const L = 14, R = W - 14, T = 10, B = H - 12, pw = R - L, ph = B - T, yc = T + ph / 2;
+  g.strokeStyle = C.zero; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(L, Math.round(yc) + 0.5); g.lineTo(R, Math.round(yc) + 0.5); g.stroke();
+  if (!seg) { boxText(g, idleMsg, W / 2, H / 2 + 4); return; }
+  // One vertical line per root period (= one turn of view A)
+  g.strokeStyle = C.grid;
+  for (let k = 0; k <= seg.n; k++) { const x = Math.round(L + k * seg.T / seg.Lw * pw) + 0.5; g.beginPath(); g.moveTo(x, T); g.lineTo(x, B); g.stroke(); }
+  const amp = (ph / 2) * 0.9 / peakDisp;
+  g.strokeStyle = C.blue; g.lineWidth = 1.8; g.lineJoin = "round";
+  g.beginPath();
+  const spp = seg.Lw / pw;
+  if (spp > 1.5) {
+    for (let px = 0; px <= pw; px++) {
+      const a = seg.s0 + px * spp, b = Math.min(seg.s0 + (px + 1) * spp, seg.s0 + seg.Lw);
+      let mn = Infinity, mx = -Infinity;
+      for (let x = a; x <= b; x += 1) { const v = sampleAt(x); if (v < mn) mn = v; if (v > mx) mx = v; }
+      if (px === 0) g.moveTo(L + px, yc - mx * amp); else g.lineTo(L + px, yc - mx * amp);
+      g.lineTo(L + px, yc - mn * amp);
+    }
+  } else {
+    for (let k = 0; k <= seg.Lw; k++) { const x = L + k / seg.Lw * pw, y = yc - sampleAt(seg.s0 + k) * amp; if (k) g.lineTo(x, y); else g.moveTo(x, y); }
+  }
+  g.stroke();
+}
+
+function drawPolar(seg, idleMsg) {
+  const { g, W, H } = fitCanvas($("#polarCanvas"));
+  g.fillStyle = C.plot; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2, Rmax = Math.max(20, Math.min(W, H) / 2 - 14);
+  const R0 = Rmax * 0.55, A = Rmax * 0.43;
+  // Guides: zero-signal circle (dashed), outer circle, quarter-turn spokes
+  g.strokeStyle = C.grid; g.lineWidth = 1;
+  g.beginPath(); g.arc(cx, cy, R0 + A, 0, 2 * Math.PI); g.stroke();
+  g.beginPath(); g.arc(cx, cy, R0 - A, 0, 2 * Math.PI); g.stroke();
+  for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2; g.beginPath(); g.moveTo(cx + (R0 - A) * Math.sin(a), cy - (R0 - A) * Math.cos(a)); g.lineTo(cx + (R0 + A) * Math.sin(a), cy - (R0 + A) * Math.cos(a)); g.stroke(); }
+  g.strokeStyle = C.zero; g.setLineDash([4, 5]);
+  g.beginPath(); g.arc(cx, cy, R0, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]);
+  text(g, "t = 0", cx + 6, cy - R0 - A - 2, { size: 11 });
+  if (settings.src === "gen") text(g, settings.tuning === "ji" ? t("tu_ji") : t("tu_et"), 12, 20, { size: 11, color: C.muted, weight: "700" });
+  if (!seg) { boxText(g, idleMsg, cx, cy + 4); return; }
+  // Angle = time (clockwise, one turn per root period), radius = signal
+  const step = Math.max(1, seg.Lw / 5000);
+  g.strokeStyle = C.blue; g.globalAlpha = 0.85; g.lineWidth = 1.5; g.lineJoin = "round";
+  g.beginPath();
+  for (let k = 0; k <= seg.Lw; k += step) {
+    const th = seg.w * k, r = R0 + A * sampleAt(seg.s0 + k) / peakDisp;
+    const x = cx + r * Math.sin(th), y = cy - r * Math.cos(th);
+    if (k) g.lineTo(x, y); else g.moveTo(x, y);
+  }
+  g.stroke(); g.globalAlpha = 1;
+}
+
+function drawWheel(live) {
+  const { g, W, H } = fitCanvas($("#wheelCanvas"));
+  g.fillStyle = C.plot; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2, R = Math.max(20, Math.min(W, H) / 2 - 34);
+  const order = settings.order === "fifths" ? FIFTHS : [...Array(12).keys()];
+  const posOf = pc => order.indexOf(pc);
+  const pt = (pos, r) => { const a = pos / 12 * 2 * Math.PI; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  const chordPcs = new Set(CHORDS[settings.chord].steps.map(s => mod12(s + settings.root)));
+  // Rings and spokes
+  g.strokeStyle = C.grid; g.lineWidth = 1;
+  [0.25, 0.5, 0.75, 1].forEach(f => { g.beginPath(); g.arc(cx, cy, R * f, 0, 2 * Math.PI); g.stroke(); });
+  for (let i = 0; i < 12; i++) { const [x, y] = pt(i, R); g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }
+  // Measured chroma (radar)
+  if (live) {
+    g.beginPath();
+    for (let i = 0; i < 12; i++) { const [x, y] = pt(i, R * (0.04 + 0.96 * chroma[order[i]])); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.closePath();
+    g.fillStyle = "rgba(40,116,165,0.18)"; g.fill();
+    g.strokeStyle = C.blue; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+  }
+  // Theoretical chord shape
+  if (settings.ideal) {
+    const pos = [...chordPcs].map(posOf).sort((a, b) => a - b);
+    g.beginPath();
+    pos.forEach((p, i) => { const [x, y] = pt(p, R); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+    g.closePath();
+    g.setLineDash([6, 5]); g.strokeStyle = C.orange; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
+    pos.forEach(p => { const [x, y] = pt(p, R); g.fillStyle = C.orange; g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.fill(); });
+  }
+  // Labels
+  for (let i = 0; i < 12; i++) {
+    const pc = order[i], [x, y] = pt(i, R + 18), on = chordPcs.has(pc);
+    text(g, pcName(pc), x, y + 4, { size: on ? 13 : 12, align: "center", color: on ? C.ink : C.muted, weight: on ? "700" : "400" });
+  }
+  if (!live) boxText(g, t("silence"), cx, cy + 4, 12);
+  // Chord name (top left); with the microphone, the recognised chord and the dashed reference
+  const serif = '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif';
+  g.font = `500 24px ${serif}`; g.fillStyle = C.ink; g.textAlign = "left"; g.textBaseline = "alphabetic";
+  if (settings.src === "gen") g.fillText(symbolOf(settings.root, settings.chord), 12, 32);
+  else {
+    g.fillText(det ? symbolOf(det.root, det.key) : "—", 12, 32);
+    text(g, t("detected"), 12, 48, { size: 10, color: C.muted, weight: "700" });
+    if (settings.ideal) text(g, t("reference").replace("{c}", symbolOf(settings.root, settings.chord)), 12, H - 12, { size: 11, color: C.orange });
+  }
+}
+
+// ---------- Main loop ----------
+function frame() {
+  const isGen = settings.src === "gen";
+  let seg = null, live = false, f0 = null;
+  const active = ctx && ctx.state === "running" && (isGen ? st.playing || plucks.size > 0 : st.micOn);
+  if (active) {
+    nodes.timeAn.getFloatTimeDomainData(timeBuf);
+    nodes.freqAn.getFloatFrequencyData(freqBuf);
+    let s2 = 0, pk = 0;
+    for (let i = timeBuf.length - 4096; i < timeBuf.length; i++) { const v = timeBuf[i]; s2 += v * v; pk = Math.max(pk, Math.abs(v)); }
+    levelDb = 10 * Math.log10(s2 / 4096 + 1e-20);
+    if (pk >= 0.99) clipUntil = performance.now() + 1200;
+    const { peaks, max } = spectralPeaks();
+    updateChroma(peaks);
+    const gate = isGen ? -70 : -60;
+    live = chromaLive && levelDb > gate;
+    if (!isGen) { updateMicRoot(peaks, max, ctx.currentTime); updateDetection(live, ctx.currentTime); }
+    f0 = isGen ? rootFreq() : micRoot;
+    if (f0 && levelDb > gate) {
+      seg = rootSegment(f0, turnsShown(isGen));
+      if (seg) {
+        peakDisp = seg.peak > peakDisp ? seg.peak : peakDisp + 0.06 * (seg.peak - peakDisp);
+        if (seg.peak < 1e-4) seg = null;
+      }
+    }
+    // Plucked sound: strum again every 3 s
+    if (isGen && st.playing && settings.timbre === "pluck" && settings.repeat && ctx.currentTime >= nextStrum - 0.05) { strum(nextStrum); nextStrum += 3; }
+  } else levelDb = -Infinity;
+  const idleMsg = isGen ? t("idleGen") : t("idleMic");
+  drawWave(seg, idleMsg);
+  drawPolar(seg, idleMsg);
+  drawWheel(live);
+  // Tags
+  const n = seg ? seg.n : turnsShown(isGen);
+  const fRef = f0 || (isGen ? rootFreq() : null);
+  if (fRef) {
+    const nm = noteName(Math.round(midiOfFreq(fRef)));
+    $("#polarTag").textContent = t("polarTag").replace("{note}", nm).replace("{n}", n);
+    $("#waveTag").textContent = t("waveTag").replace("{n}", n).replace("{note}", nm).replace("{hz}", fmtHz(fRef)).replace("{ms}", num(1000 * n / fRef, 1));
+  } else {
+    $("#polarTag").textContent = t("noRoot");
+    $("#waveTag").textContent = t("noRoot");
+  }
+  // Input meter (what is analysed)
+  const lvl = Number.isFinite(levelDb) ? levelDb : -100;
+  $("#meterFill").style.width = `${clamp((lvl + 80) / 80, 0, 1) * 100}%`;
+  const clipping = performance.now() < clipUntil;
+  $("#meterText").textContent = Number.isFinite(levelDb) ? (clipping ? "CLIP" : `${num(Math.max(lvl, -99), 0)} dBFS`) : "—";
+  $("#meter").classList.toggle("clip", clipping);
+  requestAnimationFrame(frame);
+}
+
+// ---------- Side panel ----------
+function buildRootKeys() {
+  $("#roots").replaceChildren(...LETTERS.map((l, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "rootkey" + (BLACK.has(i) ? " black" : "");
+    b.dataset.root = String(i);
+    b.textContent = st.lang === "fr" ? NAMES_FR[i] : l;
+    b.addEventListener("click", () => { settings.root = i; save(); onChordChanged(); });
+    return b;
+  }));
+}
+function buildChordButtons() {
+  const host = $("#chordGroups");
+  host.replaceChildren();
+  CHORD_GROUPS.forEach(([gkey, list]) => {
+    const lab = document.createElement("div"); lab.className = "group-label"; lab.textContent = t(gkey);
+    const grid = document.createElement("div"); grid.className = "chords";
+    list.forEach(([key]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chord"; b.dataset.chord = key;
+      b.addEventListener("click", () => { settings.chord = key; save(); onChordChanged(); });
+      grid.append(b);
+    });
+    host.append(lab, grid);
+  });
+}
+function onChordChanged() {
+  if (settings.src === "gen" && st.playing) soundChord();
+  updateUI();
+}
+function updateUI() {
+  const isGen = settings.src === "gen";
+  document.querySelectorAll("[data-src]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.src === settings.src)));
+  const pb = $("#playBtn");
+  if (isGen) { pb.textContent = st.playing ? t("stop") : t("play"); pb.classList.toggle("live", st.playing); pb.classList.remove("secondary"); }
+  else { pb.textContent = st.micOn ? t("micOff") : t("micOn"); pb.classList.remove("live"); pb.classList.toggle("secondary", st.micOn); }
+  $("#fsBtn").textContent = document.fullscreenElement ? t("exitFullscreen") : t("fullscreen");
+  document.querySelectorAll(".rootkey").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.root) === settings.root)));
+  document.querySelectorAll("[data-oct]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.oct) === settings.oct)));
+  document.querySelectorAll(".chord").forEach(b => {
+    const c = CHORDS[b.dataset.chord];
+    b.textContent = c.suffix === null ? t("c_" + c.key) : LETTERS[settings.root] + c.suffix;
+    b.setAttribute("aria-pressed", String(b.dataset.chord === settings.chord));
+  });
+  document.querySelectorAll("[data-timbre]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.timbre === settings.timbre)));
+  document.querySelectorAll("[data-tuning]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tuning === settings.tuning)));
+  document.querySelectorAll("[data-order]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.order === settings.order)));
+  document.querySelectorAll(".gen-only").forEach(el => { el.hidden = !isGen; });
+  $("#repeatRow").hidden = settings.timbre !== "pluck";
+  $("#repeatChk").checked = settings.repeat;
+  $("#volRange").value = String(Math.round(settings.vol * 100));
+  $("#volOut").textContent = Math.round(settings.vol * 100) + " %";
+  $("#turnsSel").value = settings.turns;
+  $("#idealChk").checked = settings.ideal;
+  // Chord name and its notes
+  $("#chordName").textContent = chordTitle();
+  const p = justCycle();
+  $("#chordInfo").textContent = p <= 16 ? t("cycle").replace("{p}", p) : t("noCycle");
+  const rows = chordNotes().map(n => {
+    const ratio = settings.tuning === "ji" ? `${n.p}/${n.q}` : num(n.ratio, 3);
+    return `<tr><td>${noteName(n.midi)}</td><td>${num(n.f, 1)}</td><td>${ratio}</td></tr>`;
+  });
+  $("#notesTable").innerHTML = `<tr><th>${t("colNote")}</th><th>${t("colHz")}</th><th>${t("colRatio")}</th></tr>` + rows.join("");
+  $("#wheelTag").textContent = t("wheelTag");
+}
+
+// ---------- Events ----------
+document.querySelectorAll(".flag").forEach(b => b.addEventListener("click", () => { st.lang = b.dataset.lang; applyLang(); }));
+document.querySelectorAll("[data-src]").forEach(b => b.addEventListener("click", () => setSource(b.dataset.src)));
+$("#playBtn").addEventListener("click", () => {
+  if (settings.src === "gen") { if (st.playing) stopPlay(); else play(); }
+  else { if (st.micOn) stopMic(); else startMic(); }
+});
+document.querySelectorAll("[data-oct]").forEach(b => b.addEventListener("click", () => { settings.oct = Number(b.dataset.oct); save(); onChordChanged(); }));
+document.querySelectorAll("[data-timbre]").forEach(b => b.addEventListener("click", () => { settings.timbre = b.dataset.timbre; save(); onChordChanged(); }));
+document.querySelectorAll("[data-tuning]").forEach(b => b.addEventListener("click", () => {
+  settings.tuning = b.dataset.tuning; save();
+  if (settings.src === "gen" && st.playing) { if (settings.timbre === "sine" && sineSet) retuneSines(); else soundChord(); }
+  updateUI();
+}));
+document.querySelectorAll("[data-order]").forEach(b => b.addEventListener("click", () => { settings.order = b.dataset.order; save(); updateUI(); }));
+$("#repeatChk").addEventListener("change", e => { settings.repeat = e.target.checked; save(); if (settings.repeat && ctx) nextStrum = Math.max(nextStrum, ctx.currentTime + 0.1); });
+$("#volRange").addEventListener("input", e => { settings.vol = Number(e.target.value) / 100; save(); applyRouting(); $("#volOut").textContent = Math.round(settings.vol * 100) + " %"; });
+$("#turnsSel").addEventListener("change", e => { settings.turns = e.target.value; save(); updateUI(); });
+$("#idealChk").addEventListener("change", e => { settings.ideal = e.target.checked; save(); });
+$("#fsBtn").addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+});
+document.addEventListener("fullscreenchange", updateUI);
+function isTyping(el) { return el && el.matches && el.matches("input:not([type=checkbox]):not([type=range]), select, textarea"); }
+document.addEventListener("keydown", e => {
+  if (e.code !== "Space" || isTyping(e.target)) return;
+  e.preventDefault();
+  if (!e.repeat) $("#playBtn").click();
+});
+document.addEventListener("keyup", e => { if (e.code === "Space" && !isTyping(e.target)) e.preventDefault(); });
+
+st.lang = initialLang();
+applyLang();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
