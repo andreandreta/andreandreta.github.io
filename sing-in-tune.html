@@ -1666,6 +1666,20 @@ function rollGeom() {
   };
 }
 
+// Plain 16-bit WAV of a decoded song. The player uses it instead of the original file because browsers
+// jump inside many MP3s (variable bitrate) only approximately, which put the recording out of step with the chart.
+function wavBlob(ab) {
+  const nCh = Math.min(2, ab.numberOfChannels), n = ab.length, sr = ab.sampleRate;
+  const chans = []; for (let c = 0; c < nCh; c++) chans.push(ab.getChannelData(c));
+  const data = new Int16Array(n * nCh);
+  for (let i = 0, j = 0; i < n; i++) for (let c = 0; c < nCh; c++, j++) { const v = chans[c][i]; data[j] = v >= 1 ? 32767 : v <= -1 ? -32768 : Math.round(v * 32767); }
+  const h = new DataView(new ArrayBuffer(44)), str = (o, s) => { for (let i = 0; i < s.length; i++) h.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, "RIFF"); h.setUint32(4, 36 + data.byteLength, true); str(8, "WAVE"); str(12, "fmt ");
+  h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, nCh, true); h.setUint32(24, sr, true);
+  h.setUint32(28, sr * nCh * 2, true); h.setUint16(32, nCh * 2, true); h.setUint16(34, 16, true);
+  str(36, "data"); h.setUint32(40, data.byteLength, true);
+  return new Blob([h, data], { type: "audio/wav" });
+}
 async function loadSongFile(file) {
   if (!file || songBusy) return;
   try { await ensureAudio(); } catch (e) { return; }
@@ -1680,7 +1694,7 @@ async function loadSongFile(file) {
     st.songEdit = false;
     if (songAudio) { songAudio.pause(); songAudio.removeAttribute("src"); songAudio.load(); }
     if (songUrl) URL.revokeObjectURL(songUrl);
-    songUrl = URL.createObjectURL(file);
+    songUrl = URL.createObjectURL(wavBlob(ab));       // the decoded audio, not the MP3: jumps land exactly where asked
     songAudio = new Audio(); songAudio.preload = "auto"; songAudio.src = songUrl;
     songAudio.preservesPitch = true; songAudio.mozPreservesPitch = true; songAudio.webkitPreservesPitch = true;
     if (songNode) { try { songNode.disconnect(); } catch (e) { /* ignore */ } }
