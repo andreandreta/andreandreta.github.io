@@ -1735,7 +1735,7 @@ function setSongProgress(p) {
 // The model works on short-time spectra (7680-point window, hop 1024, 44.1 kHz) of 256-frame chunks;
 // its output is the spectrum of the voice alone, from which the melody is tracked directly.
 const ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
-const MODEL_PARTS = ["models/kim-vocal-2.onnx.part1", "models/kim-vocal-2.onnx.part2", "models/kim-vocal-2.onnx.part3"];
+const MODEL_PARTS = [1, 2, 3, 4, 5, 6, 7].map(i => "models/kim-vocal-2.onnx.part" + i);
 const MODEL_BYTES = 66759214, MODEL_CACHE = "sing-in-tune-models-v1";
 const MDX = { sr: 44100, nfft: 7680, hop: 1024, dimF: 3072, dimT: 256, keep0: 4, keepN: 248 };
 let ortSession = null, ortEP = "", aiAbort = false, aiRunning = false;
@@ -1747,7 +1747,7 @@ function loadScript(src) {
     document.head.appendChild(sc);
   });
 }
-// The model is kept in three parts (GitHub's web upload takes files up to 25 MB), joined here, then cached
+// The model is kept in seven parts of about 10 MB (GitHub's web upload refuses large files), joined here, then cached
 async function getModelBytes(onProg) {
   let cache = null;
   try { cache = await caches.open(MODEL_CACHE); } catch (e) { /* no Cache API (file://, private window) */ }
