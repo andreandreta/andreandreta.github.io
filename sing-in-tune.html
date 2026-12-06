@@ -60,6 +60,7 @@
     .btn[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
     .btn.live { background: var(--red); border-color: var(--red); }
     .btn[hidden] { display: none; }
+    .btn:disabled { opacity: .45; cursor: default; filter: none; }
     .btn:focus-visible, .seg button:focus-visible, .flag:focus-visible, .picker button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
     .seg { display: inline-flex; border: 1px solid var(--line); background: var(--panel); }
     .seg button { min-height: 34px; padding: 0 13px; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -127,6 +128,7 @@
     .row { display: flex; gap: 8px; }
     .row > * { flex: 1; }
     .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .actions[hidden] { display: none; }
     .actions .btn { flex: 1; }
     .result { margin-top: 12px; padding: 11px 12px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--green); }
     .result[hidden] { display: none; }
@@ -146,6 +148,14 @@
     .history-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
     .history-row span:last-child { font-weight: 700; }
     .tips { color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .drop { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 10px 12px; border: 1px dashed var(--muted); background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; text-align: center; line-height: 1.4; cursor: pointer; }
+    .drop:hover, .drop.over { border-color: var(--green); background: var(--green-soft); }
+    .drop.busy { cursor: progress; color: var(--muted); }
+    .prog { height: 4px; margin-top: 6px; background: #e4eae6; }
+    .prog[hidden] { display: none; }
+    .prog span { display: block; height: 100%; width: 0; background: var(--green); transition: width .15s linear; }
+    .warn { margin-top: 8px; padding: 6px 9px; color: #7d461d; background: #faedce; border-left: 3px solid var(--yellow); font-size: 11px; line-height: 1.5; }
+    .warn:empty { display: none; }
     .tips kbd { padding: 1px 5px; border: 1px solid var(--line); background: #fff; font-family: var(--mono); font-size: 10px; }
 
     @media (max-width: 980px) {
@@ -189,6 +199,7 @@
       <button type="button" data-mode="hold" data-i18n="modeHold" aria-pressed="false"></button>
       <button type="button" data-mode="ex" data-i18n="modeEx" aria-pressed="false"></button>
       <button type="button" data-mode="reg" data-i18n="modeReg" aria-pressed="false"></button>
+      <button type="button" data-mode="song" data-i18n="modeSong" aria-pressed="false"></button>
     </div>
     <button class="btn secondary" id="freezeBtn" type="button" aria-pressed="false"></button>
     <span class="meter" id="meter"><span data-i18n="inputLevel"></span><span class="meter-bar"><span class="meter-fill" id="meterFill"></span><span class="meter-gate" id="meterGate"></span></span><span class="meter-text" id="meterText">—</span></span>
@@ -318,6 +329,75 @@
         </div>
         <div class="actions"><button class="btn" id="exStart" type="button"></button></div>
         <div class="result" id="exResult" hidden></div>
+      </div>
+
+      <!-- Song: sing the melody of a recording -->
+      <div class="section" id="songSec" hidden>
+        <div class="section-title" data-i18n="songTitle"></div>
+        <p class="hint" data-i18n="songHint"></p>
+        <label class="drop" id="songDrop"><input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden><span id="songDropTxt"></span></label>
+        <div class="prog" id="songProg" hidden><span id="songProgBar"></span></div>
+        <div class="small-note" id="songInfo"></div>
+        <div class="actions" id="aiStopRow" hidden><button class="btn secondary" id="aiStop" type="button" data-i18n="aiStopBtn"></button></div>
+        <div id="songCtl" hidden>
+          <div class="field" style="margin-top:12px">
+            <div class="field-head"><span class="field-label" data-i18n="aiTitle"></span></div>
+            <p class="hint" style="margin:0 0 8px" data-i18n="aiHint"></p>
+            <button class="btn" id="aiBtn" type="button" style="width:100%"></button>
+          </div>
+          <div class="field">
+            <div class="field-head"><span class="field-label" data-i18n="voiceTrack"></span></div>
+            <p class="hint" style="margin:0 0 6px" data-i18n="voiceHint"></p>
+            <label class="drop" id="voiceDrop" style="min-height:44px"><input type="file" id="voiceFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden><span id="voiceDropTxt"></span></label>
+          </div>
+          <div class="field">
+            <div class="field-head"><span class="field-label" data-i18n="phrase"></span></div>
+            <div class="picker" id="phrasePicker">
+              <button type="button" data-step="-1" aria-label="−1">◀</button>
+              <div class="picker-value"><b id="phraseLabel"></b><small id="phraseSub"></small></div>
+              <button type="button" data-step="1" aria-label="+1">▶</button>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="songLoopChk"><span data-i18n="loopPhrase"></span></label>
+          <div class="row">
+            <div class="field">
+              <div class="field-head"><label class="field-label" for="songSpeed" data-i18n="speed"></label></div>
+              <select id="songSpeed"><option value="0.5">50 %</option><option value="0.65">65 %</option><option value="0.75">75 %</option><option value="0.85">85 %</option><option value="1">100 %</option></select>
+            </div>
+            <div class="field">
+              <div class="field-head"><label class="field-label" for="songShift" data-i18n="shift"></label></div>
+              <select id="songShift"></select>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-head"><label class="field-label" for="songAcc" data-i18n="acc"></label></div>
+            <select id="songAcc">
+              <option value="rec" data-i18n="a_rec"></option>
+              <option value="both" data-i18n="a_both"></option>
+              <option value="guide" data-i18n="a_guide"></option>
+              <option value="none" data-i18n="a_none"></option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" id="songTuneChk"><span id="songTuneTxt"></span></label>
+          <div class="warn" id="songWarn"></div>
+          <div class="actions">
+            <button class="btn secondary" id="songFit" type="button" data-i18n="shiftAuto"></button>
+            <button class="btn" id="songStart" type="button"></button>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <div class="field-head"><label class="field-label" for="songSeek" data-i18n="songPos"></label><output class="field-value" id="songPos">—</output></div>
+            <input type="range" id="songSeek" min="0" max="1" step="0.1" value="0">
+          </div>
+          <div class="result" id="songResult" hidden></div>
+          <div class="field" style="margin-top:14px">
+            <button class="btn secondary" id="songEditBtn" type="button" aria-pressed="false" style="width:100%"></button>
+            <div id="songEditBox" hidden>
+              <p class="hint" style="margin:8px 0" data-i18n="editHint"></p>
+              <div class="row"><button class="btn secondary" id="songDel" type="button" data-i18n="deleteNote"></button><button class="btn secondary" id="songUndoBtn" type="button" data-i18n="undo"></button></div>
+              <div class="row" style="margin-top:8px"><button class="btn secondary" id="songReset" type="button" data-i18n="resetNotes"></button></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Settings -->
@@ -470,7 +550,62 @@ const STRINGS = {
     errDenied: "Accès au micro refusé. Autorisez le micro dans le navigateur, puis réessayez.",
     errNoMic: "Aucun micro détecté.",
     errMic: "Erreur micro : ",
-    errAudio: "Ce navigateur ne permet pas le traitement audio (Web Audio)."
+    errAudio: "Ce navigateur ne permet pas le traitement audio (Web Audio).",
+    modeSong: "Chanson",
+    songTitle: "Chanson : chanter la mélodie",
+    songHint: "Chargez un enregistrement depuis votre ordinateur. La voix est isolée et sa mélodie tracée en notes cibles : chantez dessus, avec ou sans l'enregistrement. Le fichier reste dans ce navigateur, il n'est envoyé nulle part. Casque conseillé, sinon le micro entend aussi l'enregistrement.",
+    songDrop: "Choisir un fichier audio (mp3, m4a, wav…), ou le déposer ici",
+    songDropAgain: "Changer de fichier",
+    songDecoding: "Lecture du fichier…",
+    songAnalysing: "Isolation de la voix et suivi de la mélodie… {p} %",
+    songBad: "Impossible de lire ce fichier audio.",
+    songNoVoice: "Aucune mélodie chantée trouvée dans ce fichier.",
+    songMono: "Fichier mono : la voix ne peut pas être séparée des instruments, la mélodie sera moins fiable.",
+    songStats: "{n} notes · {p} phrases · tessiture {lo} – {hi}",
+    songTuning: "Accord de l'enregistrement : {c} (la = {hz})",
+    songLegend: "Ligne bleue : la voix de l'enregistrement. Barres : les notes à chanter. La détection est automatique : elle peut se tromper sur quelques notes, surtout quand les instruments jouent fort.",
+    phrase: "Passage",
+    wholeSong: "Toute la chanson",
+    phraseN: "Phrase {i} / {n}",
+    loopPhrase: "Répéter en boucle",
+    speed: "Vitesse",
+    shift: "Transposition",
+    shiftZero: "0 · tonalité d'origine",
+    shiftOct: "{v} · une octave",
+    shiftAuto: "Adapter à ma voix",
+    acc: "Accompagnement",
+    a_rec: "L'enregistrement",
+    a_both: "L'enregistrement + notes guide",
+    a_guide: "Notes guide seules",
+    a_none: "Rien (de mémoire)",
+    songTune: "Suivre l'accord de l'enregistrement (la = {hz})",
+    shiftWarn: "L'enregistrement reste dans sa tonalité d'origine : avec cette transposition, choisissez « Notes guide seules ».",
+    rangeWarn: "La chanson ({lo} – {hi}) dépasse votre tessiture ({v}) : essayez « Adapter à ma voix », ou cochez « Accepter la bonne note à une autre octave ».",
+    songPos: "Position",
+    noSong: "Chargez d'abord un fichier audio.",
+    songRun: "{p} · vitesse {v} %",
+    voiceTrack: "Ou : une piste voix seule déjà séparée",
+    voiceHint: "Si vous avez déjà la voix seule (fichier « Vocals » d'une autre application), chargez-la ici. La chanson complète reste celle que vous entendez.",
+    aiTitle: "Isoler la voix (IA)",
+    aiHint: "Un réseau de neurones sépare la voix des instruments, ici dans le navigateur : la mélodie devient bien plus fiable. Le modèle (67 Mo) se télécharge une seule fois. Avec la carte graphique (navigateur récent), c'est le plus rapide ; avec le seul processeur, compter environ 6 fois la durée de la chanson (20 min pour 3 min). À faire une seule fois par chanson : le résultat reste enregistré dans ce navigateur. Gardez l'onglet ouvert pendant la séparation.",
+    aiBtn: "✨ Isoler la voix", aiStopBtn: "Arrêter la séparation",
+    aiModel: "Téléchargement du modèle… {p} %",
+    aiPrep: "Préparation de l'audio…",
+    aiSep: "Séparation de la voix ({ep})… {p} % · encore environ {t}",
+    aiGpu: "carte graphique", aiCpu: "processeur",
+    aiLoaded: "Mélodie tirée de la voix isolée par l'IA (modèle Kim Vocal 2, projet Ultimate Vocal Remover).",
+    aiStopped: "Séparation arrêtée.",
+    aiNoModel: "Modèle introuvable : les fichiers models/kim-vocal-2.onnx.part1 à part3 doivent être sur le site, à côté de cette page.",
+    aiFail: "La séparation a échoué",
+    voiceDrop: "Choisir la piste voix seule, ou la déposer ici",
+    voiceDropAgain: "Changer la piste voix",
+    voiceLoaded: "Mélodie tirée de la piste voix : {name}",
+    voiceLen: "Attention : la piste voix ({a}) et la chanson ({b}) n'ont pas la même durée. Elles doivent venir du même enregistrement, sinon les notes seront décalées.",
+    editBtn: "✎ Corriger les notes", editDone: "✓ Terminer la correction",
+    editHint: "Cliquez sur une note pour la choisir : Suppr l'efface, ↑ ↓ changent sa hauteur ; glissez-la pour la déplacer, tirez un bord pour changer sa durée. Glissez sur une zone vide pour ajouter une note. Molette, ← → ou le curseur Position : avancer dans la chanson. Les corrections sont enregistrées dans ce navigateur.",
+    deleteNote: "Effacer la note", undo: "Annuler", resetNotes: "Revenir à la détection",
+    editsRestored: "Vos corrections ont été rechargées.",
+    editBanner: "✎ Correction"
   },
   en: {
     docTitle: "AA Lab | Sing in tune",
@@ -568,7 +703,62 @@ const STRINGS = {
     errDenied: "Microphone access denied. Allow the microphone in the browser, then try again.",
     errNoMic: "No microphone found.",
     errMic: "Microphone error: ",
-    errAudio: "This browser does not support audio processing (Web Audio)."
+    errAudio: "This browser does not support audio processing (Web Audio).",
+    modeSong: "Song",
+    songTitle: "Song: sing the melody",
+    songHint: "Load a recording from your computer. The voice is isolated and its melody drawn as target notes: sing over it, with or without the recording. The file stays in this browser and is never uploaded. Headphones advised, otherwise the microphone also hears the recording.",
+    songDrop: "Choose an audio file (mp3, m4a, wav…), or drop it here",
+    songDropAgain: "Change file",
+    songDecoding: "Reading the file…",
+    songAnalysing: "Isolating the voice and tracking the melody… {p} %",
+    songBad: "This audio file could not be read.",
+    songNoVoice: "No sung melody found in this file.",
+    songMono: "Mono file: the voice cannot be separated from the instruments, so the melody will be less reliable.",
+    songStats: "{n} notes · {p} phrases · range {lo} – {hi}",
+    songTuning: "Tuning of the recording: {c} (A = {hz})",
+    songLegend: "Blue line: the voice on the recording. Bars: the notes to sing. Detection is automatic: it can get a few notes wrong, especially when the instruments are loud.",
+    phrase: "Section",
+    wholeSong: "Whole song",
+    phraseN: "Phrase {i} / {n}",
+    loopPhrase: "Loop",
+    speed: "Speed",
+    shift: "Transpose",
+    shiftZero: "0 · original key",
+    shiftOct: "{v} · one octave",
+    shiftAuto: "Fit to my voice",
+    acc: "Accompaniment",
+    a_rec: "The recording",
+    a_both: "The recording + guide notes",
+    a_guide: "Guide notes only",
+    a_none: "Nothing (from memory)",
+    songTune: "Follow the recording's tuning (A = {hz})",
+    shiftWarn: "The recording stays in its original key: with this transposition, choose “Guide notes only”.",
+    rangeWarn: "The song ({lo} – {hi}) goes beyond your range ({v}): try “Fit to my voice”, or tick “Accept the right note in another octave”.",
+    songPos: "Position",
+    noSong: "Load an audio file first.",
+    songRun: "{p} · speed {v} %",
+    voiceTrack: "Or: a voice-only track you already have",
+    voiceHint: "If you already have the voice alone (a “Vocals” file from another app), load it here. You still hear the full song.",
+    aiTitle: "Isolate the voice (AI)",
+    aiHint: "A neural network separates the voice from the instruments, right here in the browser: the melody becomes far more reliable. The model (67 MB) downloads once. With the graphics card (recent browser) it is fastest; on the processor alone, allow about 6 times the song's length (20 min for 3 min). Needed once per song: the result stays saved in this browser. Keep the tab open during the separation.",
+    aiBtn: "✨ Isolate the voice", aiStopBtn: "Stop the separation",
+    aiModel: "Downloading the model… {p} %",
+    aiPrep: "Preparing the audio…",
+    aiSep: "Separating the voice ({ep})… {p} % · about {t} left",
+    aiGpu: "graphics card", aiCpu: "processor",
+    aiLoaded: "Melody taken from the voice isolated by AI (Kim Vocal 2 model, Ultimate Vocal Remover project).",
+    aiStopped: "Separation stopped.",
+    aiNoModel: "Model not found: the files models/kim-vocal-2.onnx.part1 to part3 must be on the site, next to this page.",
+    aiFail: "The separation failed",
+    voiceDrop: "Choose the voice-only track, or drop it here",
+    voiceDropAgain: "Change the voice track",
+    voiceLoaded: "Melody taken from the voice track: {name}",
+    voiceLen: "Warning: the voice track ({a}) and the song ({b}) are not the same length. They must come from the same recording, otherwise the notes will be out of time.",
+    editBtn: "✎ Edit notes", editDone: "✓ Done editing",
+    editHint: "Click a note to select it: Delete removes it, ↑ ↓ change its pitch; drag it to move it, drag an end to change its length. Drag on an empty area to add a note. Mouse wheel, ← → or the Position slider: move through the song. Corrections are saved in this browser.",
+    deleteNote: "Delete note", undo: "Undo", resetNotes: "Back to detection",
+    editsRestored: "Your corrections were restored.",
+    editBanner: "✎ Editing"
   }
 };
 
@@ -616,7 +806,8 @@ const DEFAULTS = {
   holdNote: null, holdDur: 5, drone: false,
   ex: { type: "five", custom: "1 4 3 5 4 6 5 8", vowels: "a é i ó u" },
   reg: { type: "arpMaj", custom: "1 3 5 8 5 3 1", vowels: "oui" },
-  interval: 7, tonic: null, bpm: 60, guide: "listen", chain: "up"
+  interval: 7, tonic: null, bpm: 60, guide: "listen", chain: "up",
+  songSpeed: 1, songShift: 0, songAcc: "rec", songTune: true, songLoop: true, songSel: -1
 };
 const settings = loadSettings();
 function loadSettings() {
@@ -652,6 +843,10 @@ function loadSettings() {
   s.holdNote = Number.isFinite(s.holdNote) ? Math.round(clampNum(s.holdNote, 28, 96, 55)) : null;
   s.tonic = Number.isFinite(s.tonic) ? Math.round(clampNum(s.tonic, 28, 96, 50)) : null;
   s.fold = !!s.fold; s.drone = !!s.drone;
+  s.songSpeed = [0.5, 0.65, 0.75, 0.85, 1].includes(Number(s.songSpeed)) ? Number(s.songSpeed) : 1;
+  s.songShift = Math.round(clampNum(s.songShift, -12, 12, 0));
+  if (!["rec", "both", "guide", "none"].includes(s.songAcc)) s.songAcc = "rec";
+  s.songTune = s.songTune !== false; s.songLoop = s.songLoop !== false; s.songSel = -1;
   const [lo, hi] = VOICES[s.voice];
   if (s.holdNote === null) s.holdNote = Math.round((lo + hi) / 2) - 2;
   if (s.tonic === null) s.tonic = lo + 5;
@@ -661,7 +856,7 @@ function saveSettings() { try { localStorage.setItem(STORE_KEY, JSON.stringify(s
 function clampNum(v, a, b, d) { v = Number(v); return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d; }
 
 // ---------- State ----------
-const st = { lang: "fr", mode: "free", micOn: false, frozen: false, frozenT: 0, vowelIdx: 0 };
+const st = { lang: "fr", mode: "free", micOn: false, frozen: false, frozenT: 0, vowelIdx: 0, songEdit: false };
 const view = { center: 57, span: 24, target: null };
 const trace = [];          // { t, m, dev, cls, tgt, h1, h12 }
 const rawWin = [], rawHist = [];
@@ -691,8 +886,8 @@ function noteLabel(n) {
   const fr = notation() === "fr";
   return (fr ? NAMES_FR : NAMES_EN)[mod12(n)] + (Math.floor(n / 12) - (fr ? 2 : 1));
 }
-function freqOf(m) { return settings.a4 * Math.pow(2, (m - 69) / 12); }
-function midiOf(f) { return 69 + 12 * Math.log2(f / settings.a4); }
+function freqOf(m) { return a4e() * Math.pow(2, (m - 69) / 12); }
+function midiOf(f) { return 69 + 12 * Math.log2(f / a4e()); }
 function fmtHz(f) { return num(f, 1) + " Hz"; }
 function fmtCents(c) { const r = Math.round(c); return (r > 0 ? "+" : r < 0 ? "−" : "±") + Math.abs(r) + " c"; }
 function fmtDb(v) { const r = Math.round(v); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r) + " dB"; }
@@ -711,6 +906,7 @@ function applyLang() {
   fillDynamicOptions();
   renderHoldResult();
   renderExResult();
+  renderSongResult();
   updateUI();
 }
 function initialLang() {
@@ -723,6 +919,10 @@ function initialLang() {
 function fillDynamicOptions() {
   $("#voiceSel").replaceChildren(...Object.keys(VOICES).map(k => {
     const o = document.createElement("option"); o.value = k; o.textContent = voiceLabel(k); return o;
+  }));
+  $("#songShift").replaceChildren(...Array.from({ length: 25 }, (_, i) => {
+    const v = i - 12, o = document.createElement("option"), lab = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+    o.value = String(v); o.textContent = v === 0 ? t("shiftZero") : Math.abs(v) === 12 ? t("shiftOct").replace("{v}", lab) : lab; return o;
   }));
   $("#intervalSel").replaceChildren(...t("intNames").map((name, i) => {
     const o = document.createElement("option"); o.value = String(i + 1); o.textContent = name.charAt(0).toUpperCase() + name.slice(1); return o;
@@ -972,10 +1172,12 @@ function classify(s) {
 function targetAt(time) {
   if (holdRun && time >= holdRun.singStart && time <= holdRun.singEnd) return holdRun.note;
   if (exRun) for (const ev of exRun.sing) if (time >= ev.start && time < ev.end) return ev.midi;
+  if (songRun) { const ev = songEventAt(time); if (ev) return ev.midi; }
   return null;
 }
 // Target shown in the read-out (also before a take starts)
 function displayTarget(now) {
+  if (st.mode === "song") return songDisplayTarget(now);
   if (st.mode === "hold") return holdRun ? holdRun.note : settings.holdNote;
   if (isExMode() && exRun) {
     for (const ev of exRun.sing) if (now < ev.end) return ev.midi;
@@ -1175,9 +1377,733 @@ function renderCustomError() {
   el.textContent = p.bad.length ? t("customBad").replace("{list}", p.bad.join(" ")) : p.steps.length < 2 ? t("customFew") : "";
 }
 
+// ---------- Song: sing the melody of a recording ----------
+// The file is decoded and analysed in this browser only. Voice isolation: in a short-time spectrum,
+// keep what is identical in both channels (a lead voice is mixed in the centre) and drop the rest.
+// Melody: harmonic sum (salience) of the centred spectrum, best path through the strongest
+// candidates (Viterbi: small jumps preferred), then cut into notes on the semitone grid.
+let song = null, songRun = null, songNext = null, lastSongResult = null, songBusy = false, songCursor = 0, songMsg = "";
+let songAudio = null, songUrl = null, songNode = null;
+const SONG_SR = 16000, SONG_N = 2048, SONG_HOP = 256;
+
+function makeFFT(n) {
+  const lev = Math.round(Math.log2(n)), rev = new Uint32Array(n);
+  for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < lev; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+  const cs = new Float64Array(n / 2), sn = new Float64Array(n / 2);
+  for (let i = 0; i < n / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / n); sn[i] = -Math.sin(2 * Math.PI * i / n); }
+  return (re, im) => {
+    for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let q = re[i]; re[i] = re[j]; re[j] = q; q = im[i]; im[i] = im[j]; im[j] = q; } }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1, step = n / size;
+      for (let i = 0; i < n; i += size) {
+        for (let j = 0, k = 0; j < half; j++, k += step) {
+          const a = i + j, b = a + half;
+          const tr = re[b] * cs[k] - im[b] * sn[k], ti = re[b] * sn[k] + im[b] * cs[k];
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+    }
+  };
+}
+// Yield to the page between work slices. A message channel is not slowed down in a background tab, unlike setTimeout
+const yieldChan = new MessageChannel(), yieldQueue = [];
+yieldChan.port1.onmessage = () => { const r = yieldQueue.shift(); if (r) r(); };
+const pause = () => new Promise(r => { yieldQueue.push(r); yieldChan.port2.postMessage(0); });
+
+// Melody from a sequence of magnitude spectra: harmonic sum (salience) for each candidate pitch,
+// the strongest candidates per frame, best path (Viterbi), then notes on the semitone grid.
+// fill(f, S) writes the compressed spectrum of frame f into S (bins 0..KMAX+1).
+async function melodyFromSpectra({ nF, binHz, KMAX, hopT, tOf, fill, onProg, theta }) {
+  // 2. Salience candidates: fundamentals from D2 to D6 by tenths of a semitone, harmonics up to 4 kHz
+  const M0 = 48, M1 = 86, STEP = 0.1, NC = Math.round((M1 - M0) / STEP) + 1;
+  const cIdx = [], cW = [], cStart = new Int32Array(NC + 1);
+  for (let c = 0; c < NC; c++) {
+    cStart[c] = cIdx.length;
+    const f0 = 440 * Math.pow(2, (M0 + c * STEP - 69) / 12);
+    const H = Math.max(3, Math.min(12, Math.floor(4000 / f0)));
+    for (let h = 1; h <= H; h++) { const pos = h * f0 / binHz; if (pos + 1 >= KMAX) break; cIdx.push(Math.floor(pos)); cW.push(Math.pow(0.82, h - 1)); }
+  }
+  cStart[NC] = cIdx.length;
+  const idxA = Int32Array.from(cIdx), wA = Float32Array.from(cW);
+
+  const S = new Float32Array(KMAX + 2), sal = new Float32Array(NC), K = 3;
+  const candM = new Float32Array(nF * K).fill(NaN), candS = new Float32Array(nF * K), top = new Float32Array(nF);
+
+  for (let f = 0; f < nF; f++) {
+    await fill(f, S);
+    for (let c = 0; c < NC; c++) {
+      let v = 0;
+      for (let j = cStart[c]; j < cStart[c + 1]; j++) { const i = idxA[j], x = S[i], y = S[i + 1]; v += wA[j] * (x > y ? x : y); }
+      sal[c] = v;
+    }
+    // The K strongest local maxima of the salience curve
+    let got = 0;
+    const base = f * K;
+    for (let c = 1; c < NC - 1; c++) {
+      const v = sal[c];
+      if (v <= sal[c - 1] || v < sal[c + 1]) continue;
+      let pos = got;
+      while (pos > 0 && candS[base + pos - 1] < v) pos--;
+      if (pos >= K) continue;
+      for (let q = Math.min(got, K - 1); q > pos; q--) { candS[base + q] = candS[base + q - 1]; candM[base + q] = candM[base + q - 1]; }
+      const a = sal[c - 1], b = v, cc = sal[c + 1], den = a - 2 * b + cc;
+      const sh = den < 0 ? clamp(0.5 * (a - cc) / den, -0.5, 0.5) : 0;
+      candS[base + pos] = v; candM[base + pos] = M0 + (c + sh) * STEP;
+      if (got < K) got++;
+    }
+    top[f] = got ? candS[base] : 0;
+    if ((f & 255) === 0) { onProg(f / nF); await pause(); }
+  }
+
+  // 3. Voicing threshold from the song itself, then the best path (K candidates + silence per frame)
+  const sorted = Float32Array.from(top).sort();
+  const ref = sorted[Math.floor(0.9 * (nF - 1))] || 1;
+  const THETA = theta, LAMBDA = 0.45, SWITCH = 1.2;
+  const NS = K + 1, cost = new Float64Array(nF * NS), back = new Int8Array(nF * NS);
+  const emit = (f, k) => {
+    if (k === K) return -Math.log(THETA);
+    const sv = candS[f * K + k], m = candM[f * K + k];
+    return Number.isFinite(m) && sv > 0 ? -Math.log(Math.min(1.5, sv / ref)) : 50;
+  };
+  for (let k = 0; k < NS; k++) cost[k] = emit(0, k);
+  for (let f = 1; f < nF; f++) {
+    for (let k = 0; k < NS; k++) {
+      let best = Infinity, arg = 0;
+      for (let j = 0; j < NS; j++) {
+        let tc;
+        if (k === K && j === K) tc = 0;
+        else if (k === K || j === K) tc = SWITCH;
+        else { const a = candM[(f - 1) * K + j], b = candM[f * K + k]; tc = Number.isFinite(a) && Number.isFinite(b) ? LAMBDA * Math.min(Math.abs(b - a), 14) : 50; }
+        const v = cost[(f - 1) * NS + j] + tc;
+        if (v < best) { best = v; arg = j; }
+      }
+      cost[f * NS + k] = best + emit(f, k); back[f * NS + k] = arg;
+    }
+  }
+  const pitch = new Float32Array(nF).fill(NaN);
+  let k = 0, bc = Infinity;
+  for (let j = 0; j < NS; j++) if (cost[(nF - 1) * NS + j] < bc) { bc = cost[(nF - 1) * NS + j]; k = j; }
+  for (let f = nF - 1; f >= 0; f--) { if (k !== K) pitch[f] = candM[f * K + k]; k = back[f * NS + k]; }
+
+  // 4. Clean up: drop voiced runs shorter than 0.1 s, median over 5 frames
+  const minRun = Math.ceil(0.1 / hopT), awayN = Math.max(2, Math.round(0.064 / hopT));
+  for (let f = 0; f < nF;) {
+    if (Number.isNaN(pitch[f])) { f++; continue; }
+    let g = f; while (g < nF && !Number.isNaN(pitch[g])) g++;
+    if (g - f < minRun) for (let q = f; q < g; q++) pitch[q] = NaN;
+    f = g;
+  }
+  const med = new Float32Array(nF).fill(NaN);
+  for (let f = 0; f < nF; f++) {
+    if (Number.isNaN(pitch[f])) continue;
+    const v = [];
+    for (let q = Math.max(0, f - 2); q <= Math.min(nF - 1, f + 2); q++) if (!Number.isNaN(pitch[q])) v.push(pitch[q]);
+    v.sort((a, b) => a - b); med[f] = v[v.length >> 1];
+  }
+
+  // 5. Tuning of the recording: average offset from the semitone grid (circular mean)
+  let cx = 0, sx = 0;
+  for (let f = 0; f < nF; f++) if (!Number.isNaN(med[f])) { const a = 2 * Math.PI * (med[f] - Math.round(med[f])); cx += Math.cos(a); sx += Math.sin(a); }
+  const offSemi = Math.atan2(sx, cx) / (2 * Math.PI);
+  for (let f = 0; f < nF; f++) med[f] -= offSemi;
+
+  // 6. Notes: a new note starts when the pitch stays more than 0.65 semitone away for about 64 ms
+  const notes = [];
+  const pushNote = (a, b) => {
+    const n = b - a; if (n < 1) return;
+    const cut = n > 8 ? Math.floor(n * 0.2) : 0, v = [];
+    for (let q = a + cut; q < b - cut; q++) v.push(med[q]);
+    v.sort((x, y) => x - y);
+    notes.push({ s: tOf(a) - hopT / 2, e: tOf(b - 1) + hopT / 2, m: Math.round(v[v.length >> 1]) });
+  };
+  for (let f = 0; f < nF;) {
+    if (Number.isNaN(med[f])) { f++; continue; }
+    let g = f; while (g < nF && !Number.isNaN(med[g])) g++;
+    let st0 = f, refM = med[f], away = 0;
+    for (let q = f + 1; q < g; q++) {
+      if (Math.abs(med[q] - refM) > 0.65) {
+        if (++away >= awayN) { const cutAt = q - awayN + 1; pushNote(st0, cutAt); st0 = cutAt; refM = (med[cutAt] + med[q]) / 2; away = 0; }
+      } else { away = 0; refM += 0.15 * (med[q] - refM); }
+    }
+    pushNote(st0, g);
+    f = g;
+  }
+  // Short notes (glides into a note) join their neighbour; repeated pitches with no gap become one note
+  const clean = [];
+  for (const n of notes) {
+    const p = clean[clean.length - 1];
+    if (n.e - n.s < 0.08) { if (p && n.s - p.e < 0.03) p.e = n.e; continue; }
+    if (p && p.m === n.m && n.s - p.e < 0.06) { p.e = n.e; continue; }
+    clean.push(n);
+  }
+  // Contour of the recorded voice, for the blue line (every other frame)
+  const cT = [], cM = [];
+  for (let f = 0, stp = Math.max(1, Math.round(0.032 / hopT)); f < nF; f += stp) { cT.push(tOf(f)); cM.push(med[f]); }
+  onProg(1);
+  return { notes: clean, offSemi, contour: { t: Float32Array.from(cT), m: Float32Array.from(cM) } };
+}
+
+async function analyseSongBuffer(ab, onProg, isVoice = false) {
+  // 1. Resample to 16 kHz, two channels
+  const len = Math.max(SONG_N, Math.ceil(ab.duration * SONG_SR));
+  const off = new OfflineAudioContext(2, len, SONG_SR);
+  const src = off.createBufferSource(); src.buffer = ab; src.connect(off.destination); src.start();
+  const r = await off.startRendering();
+  const L = r.getChannelData(0), R = r.numberOfChannels > 1 ? r.getChannelData(1) : r.getChannelData(0);
+  let dLR = 0, eLR = 0;
+  for (let i = 0; i < len; i += 7) { const d = L[i] - R[i]; dLR += d * d; eLR += L[i] * L[i] + R[i] * R[i]; }
+  const mono = !isVoice && dLR < 1e-4 * (eLR + 1e-12), useMask = !isVoice && !mono;
+  // 2. Short-time spectra; in a full mix, keep what is identical in both channels (the centre)
+  const N = SONG_N, binHz = SONG_SR / N, KMAX = Math.ceil(4300 / binHz);
+  const fft = makeFFT(N), win = new Float64Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  const re = new Float64Array(N), im = new Float64Array(N);
+  const nF = Math.max(1, Math.floor((len - N) / SONG_HOP) + 1);
+  const lo0 = Math.round(150 / binHz), lo1 = Math.round(250 / binHz), hi1 = Math.round(3500 / binHz);
+  const fill = (f, S) => {
+    const o = f * SONG_HOP;
+    for (let i = 0; i < N; i++) { re[i] = L[o + i] * win[i]; im[i] = R[o + i] * win[i]; }
+    fft(re, im);
+    for (let k = 1; k <= KMAX + 1; k++) {
+      const a = re[k], b = im[k], c = re[N - k], d = im[N - k];
+      const lr = (a + c) / 2, li = (b - d) / 2, rr = (b + d) / 2, ri = -(a - c) / 2;     // the two channel spectra
+      const pL = lr * lr + li * li, pR = rr * rr + ri * ri;
+      let mask = 1;
+      if (useMask) { const sim = 2 * (lr * rr + li * ri) / (pL + pR + 1e-12); mask = sim > 0 ? sim * sim * sim * sim * sim * sim : 0; }
+      const mr = (lr + rr) / 2, mi = (li + ri) / 2;
+      let mag = Math.sqrt(mr * mr + mi * mi) * mask;
+      if (k < lo0) mag *= isVoice ? 0.5 : 0.15; else if (k < lo1) mag *= 0.6; else if (k > hi1) mag *= 0.6;   // favour the voice band, keep the bass out
+      S[k] = Math.sqrt(mag);
+    }
+  };
+  const res = await melodyFromSpectra({ nF, binHz, KMAX, hopT: SONG_HOP / SONG_SR, tOf: f => (f * SONG_HOP + N / 2) / SONG_SR, fill, onProg, theta: isVoice ? 0.22 : 0.3 });
+  return Object.assign(res, { mono, dur: ab.duration });
+}
+
+// Phrases: a breath of 0.7 s or more; scraps of one or two notes join the closest phrase
+function buildPhrases(notes) {
+  const phrases = [];
+  notes.forEach((n, i) => {
+    const p = phrases[phrases.length - 1];
+    if (!p || n.s - notes[i - 1].e >= 0.7) phrases.push({ i0: i, i1: i, s: n.s, e: n.e });
+    else { p.i1 = i; p.e = Math.max(p.e, n.e); }
+  });
+  for (let changed = true; changed && phrases.length > 1;) {
+    changed = false;
+    for (let i = 0; i < phrases.length; i++) {
+      const p = phrases[i];
+      if (p.i1 - p.i0 >= 2) continue;
+      const gl = i > 0 ? p.s - phrases[i - 1].e : Infinity, gr = i < phrases.length - 1 ? phrases[i + 1].s - p.e : Infinity;
+      if (Math.min(gl, gr) > 2.5) continue;
+      const j = gl <= gr ? i - 1 : i + 1, a = Math.min(i, j), q = phrases[a], r2 = phrases[a + 1];
+      phrases.splice(a, 2, { i0: q.i0, i1: r2.i1, s: q.s, e: Math.max(q.e, r2.e) });
+      changed = true; break;
+    }
+  }
+  return phrases;
+}
+// Range: ignore the rarest extremes (2 % of the singing time at each end), often detection slips
+function noteRange(notes) {
+  if (!notes.length) return [60, 60];
+  const byM = notes.map(n => [n.m, n.e - n.s]).sort((x, y) => x[0] - y[0]), tot = byM.reduce((q, x) => q + x[1], 0);
+  const pct = f => { let acc = 0; for (const [m, d] of byM) { acc += d; if (acc >= f * tot) return m; } return byM[byM.length - 1][0]; };
+  return [pct(0.02), pct(0.98)];
+}
+function refreshSongNotes() {
+  song.notes.sort((a, b) => a.s - b.s);
+  song.phrases = buildPhrases(song.notes);
+  [song.lo, song.hi] = noteRange(song.notes);
+  if (settings.songSel >= song.phrases.length) settings.songSel = -1;
+}
+const cloneNotes = a => a.map(n => ({ s: n.s, e: n.e, m: n.m }));
+
+// ---------- Song: corrections by hand, saved in this browser per song ----------
+let songUndo = [], songSelNote = null, songDrag = null;
+function songKey() { return "singInTuneSong:" + song.name + ":" + Math.round(song.dur); }
+function saveSongNotes() {
+  try { localStorage.setItem(songKey(), JSON.stringify(song.notes.map(n => [+n.s.toFixed(3), +n.e.toFixed(3), n.m]))); } catch (e) { /* ignore */ }
+}
+function loadSavedNotes() {
+  try {
+    const a = JSON.parse(localStorage.getItem(songKey()) || "null");
+    if (!Array.isArray(a)) return null;
+    const out = a.filter(x => Array.isArray(x) && x.length === 3 && x.every(Number.isFinite) && x[1] > x[0]).map(([s0, e0, m]) => ({ s: s0, e: e0, m: Math.round(m) }));
+    return out.length ? out : null;
+  } catch (e) { return null; }
+}
+function clearSavedNotes() { try { localStorage.removeItem(songKey()); localStorage.removeItem(songKey() + ":contour"); } catch (e) { /* ignore */ } }
+function pushUndo(snap) { songUndo.push(snap ?? JSON.stringify(song.notes)); if (songUndo.length > 80) songUndo.shift(); }
+function commitEdit() { refreshSongNotes(); saveSongNotes(); updateUI(); }
+function canEditSong() { return st.mode === "song" && !!song && st.songEdit && !songRun && !songNext && !songBusy; }
+function songUndoStep() {
+  if (!song || !songUndo.length) return;
+  song.notes = JSON.parse(songUndo.pop()); songSelNote = null; commitEdit();
+}
+function deleteSelNote() {
+  if (!songSelNote) return;
+  pushUndo(); song.notes = song.notes.filter(n => n !== songSelNote); songSelNote = null; commitEdit();
+}
+function nudgeSelNote(d) {
+  if (!songSelNote) return;
+  pushUndo(); songSelNote.m = clamp(songSelNote.m + d, 24, 100); commitEdit();
+}
+function resetSongNotes() {
+  if (!song) return;
+  pushUndo(); song.notes = cloneNotes(song.detected); songSelNote = null; refreshSongNotes(); clearSavedNotes(); updateUI();
+}
+// Chart geometry, same as draw(): x ↔ song time, y ↔ pitch
+function rollGeom() {
+  const c = $("#roll"), W = c.clientWidth, H = c.clientHeight, now = ctx ? ctx.currentTime : 0;
+  const tm = timeMap(W, now), T = 6, B = H - 6, ph = Math.max(10, B - T);
+  const lo = view.center - view.span / 2, hi = view.center + view.span / 2;
+  const { A, rate } = songMapping(tm.tNow);
+  return {
+    L: tm.L, R: tm.R, rowH: ph / view.span,
+    xToS: x => (tm.t0 + (x - tm.L) / tm.pw * tm.win - A) * rate,
+    sToX: sec => tm.xOf(A + sec / rate),
+    yToM: y => lo + (B - y) / ph * (hi - lo),
+    mToY: m => B - (m - lo) / (hi - lo) * ph
+  };
+}
+
+async function loadSongFile(file) {
+  if (!file || songBusy) return;
+  try { await ensureAudio(); } catch (e) { return; }
+  stopRuns();
+  songBusy = true; songMsg = t("songDecoding"); lastSongResult = null; renderSongResult(); setSongProgress(0); updateUI();
+  let ab;
+  try { ab = await ctx.decodeAudioData(await file.arrayBuffer()); }
+  catch (e) { songBusy = false; songMsg = t("songBad"); setSongProgress(null); updateUI(); return; }
+  try {
+    const res = await analyseSongBuffer(ab, p => { songMsg = t("songAnalysing").replace("{p}", Math.round(100 * p)); setSongProgress(p); renderSongInfo(); });
+    if (!res.notes.length) { songBusy = false; songMsg = t("songNoVoice"); setSongProgress(null); updateUI(); return; }
+    st.songEdit = false;
+    if (songAudio) { songAudio.pause(); songAudio.removeAttribute("src"); songAudio.load(); }
+    if (songUrl) URL.revokeObjectURL(songUrl);
+    songUrl = URL.createObjectURL(file);
+    songAudio = new Audio(); songAudio.preload = "auto"; songAudio.src = songUrl;
+    songAudio.preservesPitch = true; songAudio.mozPreservesPitch = true; songAudio.webkitPreservesPitch = true;
+    if (songNode) { try { songNode.disconnect(); } catch (e) { /* ignore */ } }
+    songNode = ctx.createMediaElementSource(songAudio);
+    songNode.connect(nodes.guide);                     // same volume control as the guide notes, never into the analysers
+    song = Object.assign(res, { name: file.name, file, a4: 440 * Math.pow(2, res.offSemi / 12), detected: cloneNotes(res.notes), voiceName: "", voiceAI: false });
+    songUndo = []; songSelNote = null; songMsg = "";
+    const saved = loadSavedNotes();
+    if (saved) {
+      song.notes = saved; songMsg = t("editsRestored");
+      const sc = loadSavedContour();
+      if (sc) Object.assign(song, { contour: sc.contour, voiceName: sc.name, voiceAI: sc.ai, offSemi: sc.off, a4: 440 * Math.pow(2, sc.off / 12) });
+    }
+    refreshSongNotes();
+    settings.songSel = -1; songCursor = Math.max(0, song.notes[0].s - 1);
+  } catch (e) { songMsg = t("songBad") + " " + (e && e.message ? e.message : ""); }
+  songBusy = false; setSongProgress(null);
+  view.target = null;
+  updateUI();
+}
+// A voice-only track (separated beforehand): the melody comes from it, the full song still plays
+async function loadVoiceFile(file) {
+  if (!file || songBusy || !song) return;
+  try { await ensureAudio(); } catch (e) { return; }
+  stopRuns();
+  songBusy = true; songMsg = t("songDecoding"); setSongProgress(0); updateUI();
+  let ab;
+  try { ab = await ctx.decodeAudioData(await file.arrayBuffer()); }
+  catch (e) { songBusy = false; songMsg = t("songBad"); setSongProgress(null); updateUI(); return; }
+  try {
+    const res = await analyseSongBuffer(ab, p => { songMsg = t("songAnalysing").replace("{p}", Math.round(100 * p)); setSongProgress(p); renderSongInfo(); }, true);
+    if (!res.notes.length) songMsg = t("songNoVoice");
+    else {
+      pushUndo();
+      Object.assign(song, { notes: res.notes, detected: cloneNotes(res.notes), contour: res.contour, offSemi: res.offSemi, a4: 440 * Math.pow(2, res.offSemi / 12), mono: false, voiceName: file.name, voiceAI: false });
+      songSelNote = null; refreshSongNotes(); saveSongNotes(); saveSongContour();
+      songMsg = Math.abs(ab.duration - song.dur) > 1.5 ? t("voiceLen").replace("{a}", fmtTime(ab.duration)).replace("{b}", fmtTime(song.dur)) : "";
+      songCursor = clamp(songCursor, 0, song.dur);
+    }
+  } catch (e) { songMsg = t("songBad") + " " + (e && e.message ? e.message : ""); }
+  songBusy = false; setSongProgress(null); view.target = null;
+  updateUI();
+}
+function setSongProgress(p) {
+  $("#songProg").hidden = p === null;
+  if (p !== null) $("#songProgBar").style.width = `${Math.round(100 * p)}%`;
+}
+
+// ---------- Song: voice isolated by a neural network, in this browser ----------
+// Model: Kim Vocal 2 (MDX-Net), from the Ultimate Vocal Remover project, run with ONNX Runtime Web
+// (graphics card through WebGPU when the browser offers it, otherwise the processor).
+// The model works on short-time spectra (7680-point window, hop 1024, 44.1 kHz) of 256-frame chunks;
+// its output is the spectrum of the voice alone, from which the melody is tracked directly.
+const ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+const MODEL_PARTS = ["models/kim-vocal-2.onnx.part1", "models/kim-vocal-2.onnx.part2", "models/kim-vocal-2.onnx.part3"];
+const MODEL_BYTES = 66759214, MODEL_CACHE = "sing-in-tune-models-v1";
+const MDX = { sr: 44100, nfft: 7680, hop: 1024, dimF: 3072, dimT: 256, keep0: 4, keepN: 248 };
+let ortSession = null, ortEP = "", aiAbort = false, aiRunning = false;
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = src; sc.crossOrigin = "anonymous"; sc.onload = res; sc.onerror = () => rej(new Error("ort"));
+    document.head.appendChild(sc);
+  });
+}
+// The model is kept in three parts (GitHub's web upload takes files up to 25 MB), joined here, then cached
+async function getModelBytes(onProg) {
+  let cache = null;
+  try { cache = await caches.open(MODEL_CACHE); } catch (e) { /* no Cache API (file://, private window) */ }
+  const parts = [];
+  let done = 0;
+  for (const url of MODEL_PARTS) {
+    let buf = null;
+    if (cache) { try { const hit = await cache.match(url); if (hit) buf = new Uint8Array(await hit.arrayBuffer()); } catch (e) { /* ignore */ } }
+    if (!buf) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("model " + r.status);
+      const reader = r.body.getReader(), chunks = [];
+      let n = 0;
+      for (;;) {
+        const { done: end, value } = await reader.read();
+        if (end) break;
+        chunks.push(value); n += value.length; onProg((done + n) / MODEL_BYTES);
+        if (aiAbort) throw new Error("abort");
+      }
+      buf = new Uint8Array(n);
+      let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
+      if (cache) { try { await cache.put(url, new Response(buf)); } catch (e) { /* storage full: fine */ } }
+    }
+    parts.push(buf); done += buf.length; onProg(done / MODEL_BYTES);
+  }
+  const all = new Uint8Array(done);
+  let o = 0; for (const b of parts) { all.set(b, o); o += b.length; }
+  return all;
+}
+async function getSession(onProg) {
+  if (ortSession) return ortSession;
+  if (!window.ort) await loadScript(ORT_URL + "ort.webgpu.min.js");
+  ort.env.wasm.wasmPaths = ORT_URL;
+  const bytes = await getModelBytes(onProg);
+  const eps = navigator.gpu ? ["webgpu", "wasm"] : ["wasm"];
+  let lastErr = null;
+  for (const ep of eps) {
+    try { ortSession = await ort.InferenceSession.create(bytes, { executionProviders: [ep], graphOptimizationLevel: "all" }); ortEP = ep; return ortSession; }
+    catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("onnx");
+}
+
+// FFT of any length (here 7680 = 2⁹·3·5) with Bluestein's chirp method on a power-of-two FFT
+function makeBluestein(N) {
+  let M = 1; while (M < 2 * N - 1) M <<= 1;
+  const fft = makeFFT(M), cr = new Float64Array(N), ci = new Float64Array(N);
+  const BR = new Float64Array(M), BI = new Float64Array(M);
+  for (let n = 0; n < N; n++) {
+    const a = Math.PI * ((n * n) % (2 * N)) / N;
+    cr[n] = Math.cos(a); ci[n] = -Math.sin(a);              // exp(−iπn²/N)
+    BR[n] = Math.cos(a); BI[n] = Math.sin(a);               // exp(+iπn²/N), symmetric
+    if (n) { BR[M - n] = BR[n]; BI[M - n] = BI[n]; }
+  }
+  fft(BR, BI);
+  const ar = new Float64Array(M), ai = new Float64Array(M);
+  // In: xr, xi (length N). Out: the first kOut bins of the DFT, in yr, yi
+  return (xr, xi, yr, yi, kOut) => {
+    for (let n = 0; n < N; n++) { ar[n] = xr[n] * cr[n] - xi[n] * ci[n]; ai[n] = xr[n] * ci[n] + xi[n] * cr[n]; }
+    ar.fill(0, N); ai.fill(0, N);
+    fft(ar, ai);
+    for (let k = 0; k < M; k++) { const r = ar[k] * BR[k] - ai[k] * BI[k], i = ar[k] * BI[k] + ai[k] * BR[k]; ar[k] = r; ai[k] = -i; }   // conj for the inverse
+    fft(ar, ai);
+    for (let k = 0; k < kOut; k++) { const r = ar[k] / M, i = -ai[k] / M; yr[k] = r * cr[k] - i * ci[k]; yi[k] = r * ci[k] + i * cr[k]; }
+  };
+}
+
+// Returns the magnitude spectrum of the voice: V[g * KB + k], frame g centred on sample g·hop + 256
+async function separateVoice(ab, onStage) {
+  const { sr, nfft, hop, dimF, dimT, keep0, keepN } = MDX, trim = nfft / 2;
+  onStage("model", 0);
+  const sess = await getSession(p => onStage("model", p));
+  onStage("prep", 0);
+  const len = Math.max(nfft, Math.ceil(ab.duration * sr));
+  const off = new OfflineAudioContext(2, len, sr);
+  const src = off.createBufferSource(); src.buffer = ab; src.connect(off.destination); src.start();
+  const r = await off.startRendering();
+  const L = r.getChannelData(0), R = r.numberOfChannels > 1 ? r.getChannelData(1) : r.getChannelData(0);
+  const nG = Math.ceil((len - 256) / hop) + 1, nC = Math.ceil(nG / keepN);
+  const KB = Math.ceil(4400 / (sr / nfft)) + 2;
+  const V = new Float32Array(nC * keepN * KB);
+  const win = new Float64Array(nfft);
+  for (let i = 0; i < nfft; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / nfft);
+  const dft = makeBluestein(nfft);
+  const xr = new Float64Array(nfft), xi = new Float64Array(nfft), yr = new Float64Array(nfft), yi = new Float64Array(nfft);
+  const input = new Float32Array(4 * dimF * dimT), plane = dimF * dimT;
+  const t0 = performance.now();
+  for (let c = 0; c < nC; c++) {
+    if (aiAbort) throw new Error("abort");
+    for (let k = 0; k < dimT; k++) {
+      // Frame centred on padded index (c·keepN + k)·hop; the signal starts at padded index trim
+      const o = (c * keepN + k) * hop - nfft / 2 - trim;
+      for (let n = 0; n < nfft; n++) { const q = o + n; const ok = q >= 0 && q < len; xr[n] = ok ? L[q] * win[n] : 0; xi[n] = ok ? R[q] * win[n] : 0; }
+      dft(xr, xi, yr, yi, nfft);
+      for (let b = 0; b < dimF; b++) {
+        const a = yr[b], bb = yi[b], m = b ? nfft - b : 0, cc = yr[m], d = yi[m];
+        const idx = b * dimT + k;
+        input[idx] = (a + cc) / 2; input[plane + idx] = (bb - d) / 2;                 // left: re, im
+        input[2 * plane + idx] = (bb + d) / 2; input[3 * plane + idx] = -(a - cc) / 2; // right: re, im
+      }
+      if ((k & 31) === 31) await pause();
+    }
+    const feeds = {}; feeds[sess.inputNames[0]] = new ort.Tensor("float32", input, [1, 4, dimF, dimT]);
+    const res = await sess.run(feeds);
+    const out = res[sess.outputNames[0]].data;
+    for (let k = keep0; k < keep0 + keepN; k++) {
+      const row = (c * keepN + k - keep0) * KB;
+      for (let b = 0; b < KB; b++) {
+        const idx = b * dimT + k;
+        const mr = (out[idx] + out[2 * plane + idx]) / 2, mi = (out[plane + idx] + out[3 * plane + idx]) / 2;
+        V[row + b] = Math.sqrt(mr * mr + mi * mi);
+      }
+    }
+    const el = (performance.now() - t0) / 1000, left = el / (c + 1) * (nC - c - 1);
+    onStage("sep", (c + 1) / nC, left);
+    await pause();
+  }
+  return { V, nG, KB, binHz: sr / nfft, hopT: hop / sr, tOf: g => (g * hop + 256) / sr };
+}
+
+async function isolateWithAI() {
+  if (!song || songBusy || !song.file) return;
+  try { await ensureAudio(); } catch (e) { return; }
+  stopRuns();
+  songBusy = true; aiRunning = true; aiAbort = false; songMsg = t("aiModel").replace("{p}", 0); setSongProgress(0); updateUI();
+  try {
+    const ab = await ctx.decodeAudioData(await song.file.arrayBuffer());
+    const sep = await separateVoice(ab, (stage, p, left) => {
+      if (stage === "model") songMsg = t("aiModel").replace("{p}", Math.round(100 * p));
+      else if (stage === "prep") songMsg = t("aiPrep");
+      else songMsg = t("aiSep").replace("{p}", Math.round(100 * p)).replace("{t}", left > 0 ? fmtTime(left) : "…").replace("{ep}", ortEP === "webgpu" ? t("aiGpu") : t("aiCpu"));
+      setSongProgress(stage === "model" ? p * 0.15 : stage === "prep" ? 0.15 : 0.15 + 0.8 * p);
+      renderSongInfo();
+    });
+    songMsg = t("songAnalysing").replace("{p}", 0); renderSongInfo();
+    const { V, nG, KB, binHz } = sep, KMAX = Math.min(KB - 2, Math.ceil(4300 / binHz));
+    const lo0 = Math.round(150 / binHz), lo1 = Math.round(250 / binHz), hi1 = Math.round(3500 / binHz);
+    const fill = (f, S) => {
+      const row = f * KB;
+      for (let k = 1; k <= KMAX + 1; k++) {
+        let mag = V[row + k];
+        if (k < lo0) mag *= 0.5; else if (k < lo1) mag *= 0.8; else if (k > hi1) mag *= 0.6;
+        S[k] = Math.sqrt(mag);
+      }
+    };
+    const res = await melodyFromSpectra({ nF: nG, binHz, KMAX, hopT: sep.hopT, tOf: sep.tOf, fill, onProg: p => { setSongProgress(0.95 + 0.05 * p); }, theta: 0.22 });
+    if (!res.notes.length) songMsg = t("songNoVoice");
+    else {
+      pushUndo();
+      Object.assign(song, { notes: res.notes, detected: cloneNotes(res.notes), contour: res.contour, offSemi: res.offSemi, a4: 440 * Math.pow(2, res.offSemi / 12), mono: false, voiceName: "", voiceAI: true });
+      songSelNote = null; refreshSongNotes(); saveSongNotes(); saveSongContour();
+      songMsg = "";
+    }
+  } catch (e) {
+    songMsg = e && e.message === "abort" ? t("aiStopped") : e && /^model/.test(e.message) ? t("aiNoModel") : t("aiFail") + (e && e.message ? " (" + e.message + ")" : "");
+  }
+  songBusy = false; aiRunning = false; aiAbort = false; setSongProgress(null); view.target = null;
+  updateUI();
+}
+// The voice line drawn on the chart is kept with the corrections, so a reload shows the AI result
+function saveSongContour() {
+  try {
+    const c = song.contour, m = Array.from(c.m, v => Number.isNaN(v) ? null : Math.round(v * 100));
+    localStorage.setItem(songKey() + ":contour", JSON.stringify({ t0: c.t[0], dt: c.t.length > 1 ? c.t[1] - c.t[0] : 0.03, m, name: song.voiceName, ai: !!song.voiceAI, off: song.offSemi }));
+  } catch (e) { /* ignore */ }
+}
+function loadSavedContour() {
+  try {
+    const o = JSON.parse(localStorage.getItem(songKey() + ":contour") || "null");
+    if (!o || !Array.isArray(o.m) || !Number.isFinite(o.t0) || !Number.isFinite(o.dt)) return null;
+    return { contour: { t: Float32Array.from(o.m, (_, i) => o.t0 + i * o.dt), m: Float32Array.from(o.m, v => v === null ? NaN : v / 100) }, name: String(o.name || ""), ai: !!o.ai, off: Number(o.off) || 0 };
+  } catch (e) { return null; }
+}
+
+// Effective reference A: the recording's own tuning while singing with it
+function a4e() { return st.mode === "song" && song && settings.songTune ? song.a4 : settings.a4; }
+function songRange() {
+  if (!song || !song.notes.length) return null;
+  const N = song.notes, sel = settings.songSel;
+  if (sel >= 0 && song.phrases[sel]) { const p = song.phrases[sel]; return { s0: N[p.i0].s, s1: p.e, i0: p.i0, i1: p.i1 }; }
+  let i0 = N.findIndex(n => n.e > songCursor + 0.3);
+  if (i0 < 0) i0 = 0;
+  return { s0: N[i0].s, s1: Math.max(...N.slice(i0).map(n => n.e)), i0, i1: N.length - 1 };
+}
+function fmtTime(sec) { sec = Math.max(0, sec); const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${m}:${String(s).padStart(2, "0")}`; }
+
+async function startSong() {
+  if (!song || !song.notes.length) { songMsg = t("noSong"); updateUI(); return; }
+  if (!(await startMic())) return;
+  stopRuns();
+  songSelNote = null; songDrag = null;
+  const rg = songRange(), rate = settings.songSpeed, shift = settings.songShift;
+  const from = Math.max(0, rg.s0 - 2.0);
+  const useRec = settings.songAcc === "rec" || settings.songAcc === "both";
+  const useTones = settings.songAcc === "guide" || settings.songAcc === "both";
+  const events = [];
+  for (let i = rg.i0; i <= rg.i1; i++) {
+    const n = song.notes[i];
+    events.push({ midi: n.m + shift, ss: n.s, se: n.e, start: 0, end: 0, evalStart: 0, phase: "sing", hits: 0, total: 0, devs: [], score: null, cls: null, toned: false });
+  }
+  songRun = { s0: rg.s0, s1: rg.s1, from, rate, events, useRec, useTones, A: ctx.currentTime + 0.35 - from / rate, synced: false, sel: settings.songSel };
+  mapSongEvents(songRun.A, rate, events);
+  lastSongResult = null; songMsg = ""; renderSongResult();
+  if (useRec) {
+    songAudio.playbackRate = rate;
+    songAudio.currentTime = from;
+    try { await songAudio.play(); } catch (e) { /* no audio: the guide clock keeps going */ }
+    if (songRun) { songRun.A = ctx.currentTime - songAudio.currentTime / rate; songRun.synced = true; }
+  }
+  updateUI();
+}
+function mapSongEvents(A, rate, evs) {
+  for (const ev of evs) {
+    ev.start = A + ev.ss / rate; ev.end = A + ev.se / rate;
+    ev.evalStart = ev.start + 0.25 * Math.min(ev.end - ev.start, 0.4);
+  }
+}
+function songTimeAt(now) { return songRun ? (now - songRun.A) * songRun.rate : songCursor; }
+function updateSong(now) {
+  if (songRun) {
+    const r = songRun;
+    // The recording is the clock: follow it smoothly (its position updates in coarse steps)
+    if (r.useRec && r.synced && songAudio && !songAudio.paused) {
+      const meas = ctx.currentTime - songAudio.currentTime / r.rate;
+      if (Math.abs(meas - r.A) > 0.25) r.A = meas; else r.A += 0.05 * (meas - r.A);
+    }
+    mapSongEvents(r.A, r.rate, r.events);
+    if (r.useTones) {
+      for (const ev of r.events) {
+        if (!ev.toned && ev.start < now + 0.4 && ev.start > now - 0.05) { playTone(ev.midi, Math.max(now, ev.start), Math.max(0.08, ev.end - ev.start), r.useRec ? 0.55 : 0.9); ev.toned = true; }
+      }
+    }
+    for (const ev of r.events) {
+      if (ev.score === null && now > ev.end + 0.08) { ev.score = ev.total ? ev.hits / ev.total : 0; ev.cls = ev.score >= 0.7 ? 0 : ev.score >= 0.4 ? 1 : 2; }
+    }
+    if (songTimeAt(now) > r.s1 + 0.8) finishSong(now);
+  }
+  if (songNext && now >= songNext.at && st.mode === "song" && st.micOn) { songNext = null; startSong(); }
+}
+function finishSong(now) {
+  const r = songRun;
+  for (const ev of r.events) if (ev.score === null) { ev.score = ev.total ? ev.hits / ev.total : 0; ev.cls = ev.score >= 0.7 ? 0 : ev.score >= 0.4 ? 1 : 2; }
+  const devs = r.events.flatMap(ev => ev.devs);
+  lastSongResult = {
+    score: avg(r.events.map(ev => ev.score)), hits: r.events.filter(ev => ev.cls === 0).length, n: r.events.length,
+    mean: devs.length >= 5 ? avg(devs) : null, sel: r.sel, rate: r.rate,
+    notes: r.events.length <= 40 ? r.events.map(ev => ({ midi: ev.midi, cls: ev.cls })) : null
+  };
+  stopSongPlayback();
+  songCursor = Math.max(0, (r.sel >= 0 ? r.s0 - 0.5 : r.s0 - 1));
+  songRun = null;
+  if (settings.songLoop) songNext = { at: now + 1.5 };
+  renderSongResult();
+  updateUI();
+}
+function stopSongPlayback() {
+  if (songRun) songCursor = clamp(songTimeAt(ctx ? ctx.currentTime : 0) - 1, 0, song ? song.dur : 0);
+  if (songAudio && !songAudio.paused) songAudio.pause();
+}
+function renderSongResult() {
+  const box = $("#songResult"), r = lastSongResult;
+  if (!r) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.className = "result" + (r.score >= 0.7 ? "" : r.score >= 0.4 ? " mid" : " low");
+  const where = r.sel >= 0 && song ? t("phraseN").replace("{i}", r.sel + 1).replace("{n}", song.phrases.length) : t("wholeSong");
+  const lines = [`<div class="score-row"><span class="score-big">${Math.round(100 * r.score)} %</span><span class="score-cap">${t("notesHit").replace("{h}", r.hits).replace("{n}", r.n)}<br>${t("songRun").replace("{p}", where).replace("{v}", Math.round(100 * r.rate))}</span></div>`];
+  if (r.notes) lines.push(`<div class="chips">${r.notes.map(nt => `<span class="chip c${nt.cls ?? 2}">${noteLabel(nt.midi)}</span>`).join("")}</div>`);
+  if (r.mean !== null) {
+    const side = Math.abs(r.mean) <= 5 ? t("centered") : r.mean > 0 ? t("sharp") : t("flat");
+    lines.push(`<div class="kv"><span>${t("resMean")}</span><b>${fmtCents(r.mean)} · ${side}</b></div>`);
+  }
+  box.innerHTML = lines.join("");
+}
+function renderSongInfo() {
+  const info = $("#songInfo");
+  if (songBusy || !song) { info.textContent = songMsg; return; }
+  const c = Math.round(100 * song.offSemi);
+  const lines = [song.name + " · " + fmtTime(song.dur),
+    t("songStats").replace("{n}", song.notes.length).replace("{p}", song.phrases.length).replace("{lo}", noteLabel(song.lo)).replace("{hi}", noteLabel(song.hi)),
+    t("songTuning").replace("{c}", fmtCents(c)).replace("{hz}", fmtHz(song.a4))];
+  if (song.voiceAI) lines.push(t("aiLoaded"));
+  else if (song.voiceName) lines.push(t("voiceLoaded").replace("{name}", song.voiceName));
+  else if (song.mono) lines.push(t("songMono"));
+  lines.push(t("songLegend"));
+  if (songMsg) lines.push(songMsg);
+  info.replaceChildren(...lines.map((l, i) => { const d = document.createElement("div"); d.textContent = l; if (i > 0) d.style.marginTop = "4px"; return d; }));
+}
+// Bars shown on the chart: the running take, or a preview from the cursor
+function songBars(now) {
+  if (songRun) return songRun.events;
+  if (!song) return [];
+  const rg = songRange(), all = st.songEdit || !rg, A = now - songCursor, out = [];
+  const i0 = all ? 0 : rg.i0, i1 = all ? song.notes.length - 1 : rg.i1;
+  for (let i = i0; i <= i1; i++) {
+    const n = song.notes[i];
+    if (n.e < songCursor - 4) continue;
+    if (n.s > songCursor + 14) break;
+    out.push({ midi: n.m + settings.songShift, start: A + n.s, end: A + n.e, phase: "sing", score: null, cls: null, note: n });
+  }
+  return out;
+}
+function songMapping(now) { return songRun ? { A: songRun.A, rate: songRun.rate } : { A: now - songCursor, rate: 1 }; }
+function songEventAt(time) {
+  if (!songRun) return null;
+  for (const ev of songRun.events) { if (time < ev.start) return null; if (time < ev.end) return ev; }
+  return null;
+}
+function songDisplayTarget(now) {
+  const evs = songBars(now);
+  for (const b of evs) { if (now < b.end && b.start < now + 1.2) return b.midi; if (b.start >= now + 1.2) break; }
+  return null;
+}
+function drawSongContour(g, now, t0, win, xOf, yOf) {
+  if (!song) return;
+  const { A, rate } = songMapping(now), c = song.contour, sh = settings.songShift;
+  const s0 = (t0 - A) * rate, s1 = (t0 + win - A) * rate;
+  let i = 0, j = c.t.length;
+  while (i < j) { const h = (i + j) >> 1; if (c.t[h] < s0) i = h + 1; else j = h; }
+  g.save(); g.strokeStyle = C.blue; g.globalAlpha = 0.5; g.lineWidth = 2; g.lineJoin = "round"; g.lineCap = "round";
+  g.beginPath();
+  let prev = NaN;
+  for (; i < c.t.length && c.t[i] <= s1; i++) {
+    const m = c.m[i];
+    if (Number.isNaN(m)) { prev = NaN; continue; }
+    const x = xOf(A + c.t[i] / rate), y = yOf(m + sh);
+    if (Number.isNaN(prev) || Math.abs(m - prev) > 1.5) g.moveTo(x, y); else g.lineTo(x, y);
+    prev = m;
+  }
+  g.stroke(); g.restore();
+}
+function fitShift() {
+  if (!song) return;
+  const [lo, hi] = VOICES[settings.voice];
+  let best = 0, bestCost = Infinity;
+  for (let s = -12; s <= 12; s++) {
+    const out = Math.max(0, lo - (song.lo + s)) + Math.max(0, song.hi + s - hi);
+    const cst = out * 10 + Math.abs(s) * (s % 12 === 0 ? 0.1 : 1);    // keep the original key, or a whole octave, when it fits
+    if (cst < bestCost) { bestCost = cst; best = s; }
+  }
+  if (best % 12 !== 0 && (settings.songAcc === "rec" || settings.songAcc === "both")) settings.songAcc = "guide";
+  changeSetting("songShift", best);
+}
+
 // ---------- Run bookkeeping ----------
 function feedRuns(s) {
   if (holdRun && s.t >= holdRun.evalStart && s.t <= holdRun.singEnd) holdRun.samples.push(s);
+  if (songRun) {
+    const ev = songEventAt(s.t);
+    if (ev && s.t >= ev.evalStart) {
+      ev.total++;
+      if (s.m !== null && s.tgt === ev.midi) {
+        if (Math.abs(s.dev) <= settings.tol) ev.hits++;
+        if (Math.abs(s.dev) < 150) ev.devs.push(s.dev);
+      }
+    }
+  }
   if (exRun) {
     for (const ev of exRun.sing) {
       if (s.t >= ev.evalStart && s.t < ev.end) {
@@ -1209,13 +2135,15 @@ function updateRuns(now) {
     if (steps) exRun = buildExRun(tonic, steps);
     updateUI();
   }
+  updateSong(now);
   if (bars.length > 200) bars.splice(0, bars.length - 150);
 }
 function stopRuns() {
   silenceAll();
   const now = ctx ? ctx.currentTime : 0;
   for (let i = bars.length - 1; i >= 0; i--) if (bars[i].end > now && bars[i].score == null) bars.splice(i, 1);
-  holdRun = null; exRun = null; exNext = null;
+  stopSongPlayback();
+  holdRun = null; exRun = null; exNext = null; songRun = null; songNext = null;
   updateUI();
 }
 function currentPhase(now) {
@@ -1227,9 +2155,10 @@ function currentPhase(now) {
   if (exRun) {
     for (const p of exRun.phases) if (now < p.end) return p.name === "listen" ? "phaseListen" : p.name === "count" ? "phaseCount" : "phaseSing";
   }
+  if (songRun && songRun.events.length) return now < songRun.events[0].start - 0.05 ? "phaseCount" : "phaseSing";
   return null;
 }
-function runActive() { return !!(holdRun || exRun || exNext); }
+function runActive() { return !!(holdRun || exRun || exNext || songRun || songNext); }
 
 // ---------- View ----------
 function recentMedian(now, sec) {
@@ -1251,6 +2180,11 @@ function updateView(now, dt) {
     desired = view.target;
   } else if (st.mode === "hold") {
     desired = holdRun ? holdRun.note : settings.holdNote;
+  } else if (st.mode === "song") {
+    if (songDrag) return;                                  // keep the chart still under the pointer
+    const ms = songBars(now).filter(b => b.end > now - 3 && b.start < now + 9).map(b => b.midi);
+    if (ms.length) { const mn = Math.min(...ms), mx = Math.max(...ms); desired = (mn + mx) / 2; span = Math.max(span, mx - mn + 6); }
+    else desired = view.center;
   } else {
     const notes = exRun ? exRun.sing.map(e => e.midi) : patternSteps(exCfg(), true).map(s => (exNext ? exNext.tonic : settings.tonic) + s);
     const mn = Math.min(...notes), mx = Math.max(...notes);
@@ -1291,7 +2225,7 @@ function text(g, str, x, y, { size = 12, color = C.muted, align = "left", base =
 function timeMap(W, now) {
   const L = PAD_L, R = W - PAD_R, pw = Math.max(10, R - L);
   const tNow = st.frozen ? st.frozenT : now;
-  const win = st.mode === "free" ? 10 : 9, nowFrac = st.mode === "free" ? 0.9 : 0.36;
+  const win = st.mode === "free" ? 10 : st.mode === "song" ? 8 : 9, nowFrac = st.mode === "free" ? 0.9 : st.mode === "song" ? 0.3 : 0.36;
   const t0 = tNow - win * nowFrac;
   return { L, R, pw, tNow, t0, win, xOf: tm => L + (tm - t0) / win * pw };
 }
@@ -1341,7 +2275,8 @@ function draw(now) {
 
   // Target notes: a line at the exact pitch to aim at, inside a faint band showing the tolerance
   const tolH = Math.max(2, settings.tol / 100 * rowH);
-  for (const b of bars) {
+  if (st.mode === "song") drawSongContour(g, tNow, t0, win, xOf, yOf);
+  for (const b of (st.mode === "song" ? songBars(tNow) : bars)) {
     const x0 = Math.max(L, xOf(b.start) + 2), x1 = Math.min(R, xOf(b.end) - 2);
     if (x1 <= x0) continue;
     const y = Math.round(yOf(b.midi)) + 0.5;
@@ -1358,6 +2293,17 @@ function draw(now) {
       g.beginPath(); g.moveTo(x0, y - tolH); g.lineTo(x0, y + tolH); g.moveTo(x1, y - tolH); g.lineTo(x1, y + tolH); g.stroke();
     }
     if (b.start > tNow && x1 - x0 > 30) text(g, noteLabel(b.midi), x0 + 2, y - Math.max(tolH, 4) - 4, { size: 11, color: C.ink, weight: "700" });
+    if (b.note && b.note === songSelNote) {
+      g.strokeStyle = C.blue; g.lineWidth = 2; g.setLineDash([]);
+      g.strokeRect(x0 - 3, y - Math.max(tolH, 5) - 3, x1 - x0 + 6, 2 * Math.max(tolH, 5) + 6);
+      if (x1 - x0 <= 30) text(g, noteLabel(b.midi), x0, y - Math.max(tolH, 5) - 7, { size: 11, color: C.blue, weight: "700" });
+    }
+  }
+  if (st.mode === "song" && songDrag && songDrag.ghost) {
+    const gh = songDrag.ghost, xa = xOf(tNow - songCursor + gh.s), xb = xOf(tNow - songCursor + gh.e), y = Math.round(yOf(gh.m + settings.songShift)) + 0.5;
+    g.strokeStyle = C.blue; g.lineWidth = 4; g.setLineDash([6, 4]);
+    g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke(); g.setLineDash([]);
+    text(g, noteLabel(gh.m + settings.songShift), xa, y - 9, { size: 11, color: C.blue, weight: "700" });
   }
 
   // Voice trace, coloured by accuracy (gaps shorter than 0.15 s are bridged)
@@ -1404,7 +2350,12 @@ function draw(now) {
     g.fillRect(L + 12, T + 10, w + vw, 40);
     text(g, str, L + 23, T + 36, { size: 20, color: C.panel, weight: "700" });
     if (vowel) text(g, vowel, L + 12 + w, T + 39, { size: 28, color: C.panel, weight: "500", font: SERIF });
-  } else if (!st.micOn) {
+  } else if (st.mode === "song" && st.songEdit && song) {
+    g.font = `700 16px ${MONO}`;
+    const str = t("editBanner"), w = g.measureText(str).width + 22;
+    g.fillStyle = C.blue; g.fillRect(L + 12, T + 10, w, 34);
+    text(g, str, L + 23, T + 33, { size: 16, color: C.panel, weight: "700" });
+  } else if (!st.micOn && !(st.mode === "song" && song)) {
     g.fillStyle = "rgba(249,251,249,0.85)";
     g.font = `400 15px ${MONO}`;
     const w = g.measureText(t("idle")).width + 30;
@@ -1526,6 +2477,11 @@ function updateReadout(now) {
     const vowel = exRun && exRun.vowel ? " · " + quote(exRun.vowel) : "";
     $("#rightSub").textContent = tgt !== null ? fmtHz(freqOf(tgt)) + vowel : "";
   }
+  if (st.mode === "song") {
+    const pos = song ? clamp(songTimeAt(tNow), 0, song.dur) : 0;
+    $("#songPos").textContent = song ? `${fmtTime(pos)} / ${fmtTime(song.dur)}` : "—";
+    if (song && document.activeElement !== $("#songSeek")) $("#songSeek").value = String(pos);
+  }
   // Input meter
   const active = st.micOn;
   const lvl = active && Number.isFinite(levelDb) ? levelDb : -100;
@@ -1551,6 +2507,42 @@ function updateUI() {
   $("#holdSec").hidden = st.mode !== "hold";
   $("#exSec").hidden = !isExMode();
   $("#timbreWrap").hidden = st.mode !== "reg";
+  // Song
+  $("#songSec").hidden = st.mode !== "song";
+  $("#songDropTxt").textContent = song ? t("songDropAgain") : t("songDrop");
+  $("#songDrop").classList.toggle("busy", songBusy);
+  $("#songCtl").hidden = !song || songBusy;
+  $("#aiStopRow").hidden = !aiRunning;
+  renderSongInfo();
+  if (song) {
+    const sel = settings.songSel, ph = song.phrases[sel];
+    $("#phraseLabel").textContent = sel >= 0 ? t("phraseN").replace("{i}", sel + 1).replace("{n}", song.phrases.length) : t("wholeSong");
+    $("#phraseSub").textContent = sel >= 0 ? `${fmtTime(ph.s)} – ${fmtTime(ph.e)} · ${ph.i1 - ph.i0 + 1} notes` : `${fmtTime(song.notes[0].s)} – ${fmtTime(song.notes[song.notes.length - 1].e)}`;
+    $("#songLoopChk").checked = settings.songLoop;
+    $("#songSpeed").value = String(settings.songSpeed);
+    $("#songShift").value = String(settings.songShift);
+    $("#songAcc").value = settings.songAcc;
+    $("#songTuneChk").checked = settings.songTune;
+    $("#songTuneTxt").textContent = t("songTune").replace("{hz}", fmtHz(song.a4));
+    const usesRec = settings.songAcc === "rec" || settings.songAcc === "both";
+    const [vlo, vhi] = VOICES[settings.voice];
+    const lo = song.lo + settings.songShift, hi = song.hi + settings.songShift;
+    $("#songWarn").textContent = usesRec && settings.songShift % 12 !== 0 ? t("shiftWarn")
+      : (lo < vlo - 1 || hi > vhi + 1) && !settings.fold ? t("rangeWarn").replace("{lo}", noteLabel(lo)).replace("{hi}", noteLabel(hi)).replace("{v}", `${noteLabel(vlo)} – ${noteLabel(vhi)}`) : "";
+    const on = !!(songRun || songNext);
+    $("#songStart").textContent = on ? t("stop") : t("start");
+    $("#songStart").classList.toggle("live", on);
+    $("#voiceDropTxt").textContent = song.voiceName ? t("voiceDropAgain") : t("voiceDrop");
+    $("#aiBtn").textContent = t("aiBtn");
+    $("#songSeek").max = String(Math.max(1, Math.round(song.dur * 10) / 10));
+    $("#songEditBtn").textContent = st.songEdit ? t("editDone") : t("editBtn");
+    $("#songEditBtn").setAttribute("aria-pressed", String(st.songEdit));
+    $("#songEditBox").hidden = !st.songEdit;
+    $("#songDel").disabled = !songSelNote;
+    $("#songUndoBtn").disabled = !songUndo.length;
+  }
+  $("#roll").style.touchAction = st.mode === "song" && st.songEdit ? "none" : "";
+  $("#roll").style.cursor = st.mode === "song" && st.songEdit ? "crosshair" : "";
   // Hold
   $("#holdNoteLabel").textContent = noteLabel(settings.holdNote);
   $("#holdNoteHz").textContent = fmtHz(freqOf(settings.holdNote));
@@ -1609,6 +2601,7 @@ function toggleFreeze() {
 function mainAction() {
   if (st.mode === "free") { if (st.micOn) toggleFreeze(); else startMic(); }
   else if (st.mode === "hold") { if (holdRun) stopRuns(); else startHold(); }
+  else if (st.mode === "song") { if (songRun || songNext) stopRuns(); else startSong(); }
   else { if (exRun || exNext) stopRuns(); else startExercise(); }
 }
 function changeSetting(key, value) { settings[key] = value; saveSettings(); updateUI(); }
@@ -1661,6 +2654,110 @@ $("#guideSel").addEventListener("change", e => changeSetting("guide", e.target.v
 $("#chainSel").addEventListener("change", e => changeSetting("chain", e.target.value));
 $("#exStart").addEventListener("click", () => (exRun || exNext ? stopRuns() : startExercise()));
 
+// Song controls
+$("#songFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; loadSongFile(f); });
+const drop = $("#songDrop");
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadSongFile(f); });
+$("#phrasePicker").addEventListener("click", e => {
+  const step = Number(e.target.closest("button")?.dataset.step);
+  if (!step || !song) return;
+  const was = !!(songRun || songNext);
+  if (was) stopRuns();
+  settings.songSel = clamp(settings.songSel + step, -1, song.phrases.length - 1);
+  songSelNote = null;
+  songCursor = settings.songSel >= 0 ? song.phrases[settings.songSel].s - 0.5 : Math.max(0, (song.notes[0] ? song.notes[0].s : 0) - 1);
+  lastSongResult = null; renderSongResult(); updateUI();
+});
+$("#songLoopChk").addEventListener("change", e => changeSetting("songLoop", e.target.checked));
+$("#songSpeed").addEventListener("change", e => { stopRuns(); changeSetting("songSpeed", Number(e.target.value)); });
+$("#songShift").addEventListener("change", e => { stopRuns(); changeSetting("songShift", Number(e.target.value)); });
+$("#songAcc").addEventListener("change", e => { stopRuns(); changeSetting("songAcc", e.target.value); });
+$("#songTuneChk").addEventListener("change", e => changeSetting("songTune", e.target.checked));
+$("#songFit").addEventListener("click", () => { stopRuns(); fitShift(); });
+$("#songStart").addEventListener("click", () => (songRun || songNext ? stopRuns() : startSong()));
+$("#voiceFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; loadVoiceFile(f); });
+const vdrop = $("#voiceDrop");
+["dragenter", "dragover"].forEach(ev => vdrop.addEventListener(ev, e => { e.preventDefault(); vdrop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => vdrop.addEventListener(ev, e => { e.preventDefault(); vdrop.classList.remove("over"); }));
+vdrop.addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadVoiceFile(f); });
+$("#songSeek").addEventListener("input", e => {
+  if (!song) return;
+  if (songRun || songNext) stopRuns();
+  songCursor = clamp(Number(e.target.value), 0, song.dur);
+  if (settings.songSel !== -1) { settings.songSel = -1; updateUI(); }
+});
+$("#aiBtn").addEventListener("click", isolateWithAI);
+$("#aiStop").addEventListener("click", () => { aiAbort = true; });
+$("#songEditBtn").addEventListener("click", () => { if (songRun || songNext) stopRuns(); st.songEdit = !st.songEdit; songSelNote = null; updateUI(); });
+$("#songDel").addEventListener("click", deleteSelNote);
+$("#songUndoBtn").addEventListener("click", songUndoStep);
+$("#songReset").addEventListener("click", resetSongNotes);
+
+// Editing on the chart (mouse, pen or finger)
+const roll = $("#roll");
+function rollXY(e) { const r = roll.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+roll.addEventListener("pointerdown", e => {
+  if (!canEditSong()) return;
+  const [x, y] = rollXY(e), G = rollGeom();
+  if (x < G.L || x > G.R) return;
+  const sh = settings.songShift, tolY = Math.max(7, G.rowH * 0.45);
+  let hit = null, part = "move", best = Infinity;
+  for (const n of song.notes) {
+    const x0 = G.sToX(n.s), x1 = G.sToX(n.e);
+    if (x1 < G.L - 10 || x0 > G.R + 10) continue;
+    const dy = Math.abs(y - G.mToY(n.m + sh));
+    if (x >= x0 - 4 && x <= x1 + 4 && dy <= tolY && dy < best) {
+      best = dy; hit = n;
+      part = x1 - x0 > 18 && x - x0 < 7 ? "start" : x1 - x0 > 18 && x1 - x < 7 ? "end" : "move";
+    }
+  }
+  e.preventDefault();
+  try { roll.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  const snap = JSON.stringify(song.notes);
+  if (hit) { songSelNote = hit; songDrag = { part, n: hit, x0: x, y0: y, s: hit.s, e: hit.e, m: hit.m, snap, moved: false }; }
+  else { songSelNote = null; songDrag = { part: "new", x0: x, y0: y, snap, moved: false, m: Math.round(G.yToM(y)) - sh, ghost: null }; }
+  updateUI();
+});
+roll.addEventListener("pointermove", e => {
+  const d = songDrag;
+  if (!d) return;
+  const [x, y] = rollXY(e), G = rollGeom();
+  if (Math.abs(x - d.x0) + Math.abs(y - d.y0) > 5) d.moved = true;
+  if (!d.moved) return;
+  const ds = G.xToS(x) - G.xToS(d.x0), dm = Math.round(G.yToM(y) - G.yToM(d.y0));
+  if (d.part === "move") {
+    d.n.m = clamp(d.m + dm, 24, 100);
+    if (Math.abs(x - d.x0) > 8) { d.n.s = Math.max(0, d.s + ds); d.n.e = d.n.s + (d.e - d.s); } else { d.n.s = d.s; d.n.e = d.e; }
+  } else if (d.part === "start") d.n.s = clamp(d.s + ds, 0, d.e - 0.06);
+  else if (d.part === "end") d.n.e = Math.max(d.s + 0.06, d.e + ds);
+  else { const a = G.xToS(Math.min(x, d.x0)), b = G.xToS(Math.max(x, d.x0)); d.ghost = { s: Math.max(0, a), e: b, m: d.m }; }
+});
+function endSongDrag() {
+  const d = songDrag;
+  if (!d) return;
+  songDrag = null;
+  if (d.part === "new") {
+    if (d.moved && d.ghost && d.ghost.e - d.ghost.s >= 0.06) {
+      pushUndo(d.snap);
+      const n = { s: d.ghost.s, e: d.ghost.e, m: d.ghost.m };
+      song.notes.push(n); songSelNote = n; commitEdit();
+    } else updateUI();
+    return;
+  }
+  if (d.moved) { pushUndo(d.snap); commitEdit(); } else updateUI();
+}
+roll.addEventListener("pointerup", endSongDrag);
+roll.addEventListener("pointercancel", endSongDrag);
+roll.addEventListener("wheel", e => {
+  if (st.mode !== "song" || !song || songRun || songNext) return;
+  e.preventDefault();
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  songCursor = clamp(songCursor + d * (e.deltaMode === 1 ? 0.15 : 0.006), 0, song.dur);
+  if (settings.songSel !== -1) { settings.songSel = -1; updateUI(); }
+}, { passive: false });
+
 // Settings
 $("#voiceSel").addEventListener("change", e => {
   const [lo, hi] = VOICES[e.target.value];
@@ -1684,6 +2781,18 @@ $("#guideVol").addEventListener("input", e => {
 // Keyboard: Space = main action of the mode
 function isTyping(el) { return el && el.matches && el.matches("input:not([type=checkbox]):not([type=range]), select, textarea"); }
 document.addEventListener("keydown", e => {
+  const free = !isTyping(e.target) && !(e.target && e.target.tagName === "INPUT");
+  if (free && canEditSong()) {
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteSelNote(); return; }
+    if ((e.key === "ArrowUp" || e.key === "ArrowDown") && songSelNote) { e.preventDefault(); nudgeSelNote(e.key === "ArrowUp" ? 1 : -1); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); songUndoStep(); return; }
+  }
+  if (free && st.mode === "song" && song && !songRun && !songNext && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault();
+    songCursor = clamp(songCursor + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 5 : 1), 0, song.dur);
+    if (settings.songSel !== -1) { settings.songSel = -1; updateUI(); }
+    return;
+  }
   if (e.code !== "Space" || isTyping(e.target)) return;
   e.preventDefault();
   if (!e.repeat) mainAction();
